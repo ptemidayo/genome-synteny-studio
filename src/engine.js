@@ -427,33 +427,40 @@ function analyse(genomes, orderKeys, refKey, opts, post) {
   // rotation to dnaA
   const rotLog = [];
   if (opts.rotate) {
+    // Complete (single-contig) chromosomes are rotated and oriented consistently. The orientation anchor is the reference,
+    // or, when the reference is a draft, the complete genome nearest to it in track order. The anchor starts at dnaA
+    // (by annotation) or at the GC-skew origin; every other complete genome starts at the partner of an already oriented
+    // genome's first gene and is reverse-complemented when that partner lies on the opposite strand.
     const remapPairs = (k, remap) => { for (const [key, an] of pairs) { const [a, b] = key.split("|"); for (const x of an) { if (a === k) x.a = remap[x.a]; if (b === k) x.b = remap[x.b]; } } };
-    const refG = G[refKey]; let refD = findDnaA(refG), refHow = "dnaA";
-    const atOri = X => { if (!X.ori) return -1; let i = X.genes.findIndex(g => g.s >= X.ori); return X.genes.length ? (i < 0 ? 0 : i) : -1; };
-    if (refD < 0 && refG.contigs.length === 1) { refD = atOri(refG); if (refD >= 0) refHow = "origin"; }
-    const keys = [refKey, ...others];
-    for (const k of keys) {
-      const X = G[k];
-      if (X.contigs.length > 1) { rotLog.push(`${X.label}: draft genome (${X.contigs.length} contigs), kept as uploaded`); if (k === refKey) refD = -1; continue; }
-      let gi = k === refKey ? refD : findDnaA(X), flip = gi >= 0 && X.genes[gi].strand === -1, how = "dnaA";
-      if (k === refKey && refHow === "origin") { flip = false; how = `the replication origin estimated from GC skew (${(refG.ori / 1e6).toFixed(2)} Mb; dnaA not annotated)`; }
-      if (gi < 0 && k !== refKey && refD >= 0) {
-        // dnaA not found here: use the partner of the reference start gene, or of the nearest downstream reference gene that has one,
-        // and reverse-complement when that partner sits on the opposite strand, so the genome matches the reference orientation
-        const an = getPair(refKey, k), what = refHow === "dnaA" ? "dnaA" : "the reference start gene";
-        for (let t = 0; t < 30 && gi < 0; t++) {
-          const ri = (refD + t) % refG.genes.length, p = an.find(x => x.a === ri);
-          if (!p) continue;
-          gi = p.b; flip = X.genes[p.b].strand !== refG.genes[ri].strand;
-          how = `the counterpart of ${refG.genes[ri].locus}` + (refHow === "dnaA" ? (t ? ` (${t} gene${t > 1 ? "s" : ""} after dnaA in ${refG.label})` : " (dnaA)") : ` (the first ${refG.label} gene${t ? ` with a partner, ${t} after` : ""} at its origin)`);
+    const atOri = X => { if (!X.ori || !X.genes.length) return -1; const i = X.genes.findIndex(g => g.s >= X.ori); return i < 0 ? 0 : i; };
+    const hasPair = (a, b) => pairs.has(a + "|" + b) || pairs.has(b + "|" + a);
+    const ensurePair = (a, b) => { if (!hasPair(a, b)) { post(86, `Comparing proteins for orientation: ${G[a].label} vs ${G[b].label}`); pairs.set(a + "|" + b, rbh(G[a], G[b], idx, opts, () => {})); } };
+    const pos = k => orderKeys.indexOf(k), ir = pos(refKey);
+    for (const k of orderKeys) if (G[k].contigs.length > 1) rotLog.push(`${G[k].label}: draft genome (${G[k].contigs.length} contigs), kept as uploaded`);
+    const complete = orderKeys.filter(k => G[k].contigs.length === 1).sort((x, y) => Math.abs(pos(x) - ir) - Math.abs(pos(y) - ir));
+    const done = [], fmtMb = v => (v / 1e6).toFixed(2);
+    for (const k of complete) {
+      const X = G[k], first = done.length === 0;
+      let gi = findDnaA(X), flip = gi >= 0 && X.genes[gi].strand === -1, how = "dnaA";
+      if (gi < 0 && !first) {
+        const src = done.filter(j => hasPair(j, k)).sort((x, y) => Math.abs(pos(x) - pos(k)) - Math.abs(pos(y) - pos(k)))[0] || done[0];
+        ensurePair(src, k);
+        const S = G[src], an = getPair(src, k);
+        // orientation from the majority of partner pairs (a single gene can sit in an inversion)
+        let same = 0, opp = 0; for (const x of an) { if (X.genes[x.b].strand === S.genes[x.a].strand) same++; else opp++; }
+        const flipAll = opp > same;
+        for (let t = 0; t < 40 && gi < 0; t++) {
+          const p = an.find(x => x.a === t); if (!p) continue;
+          gi = p.b; flip = flipAll;
+          how = `the counterpart of ${S.genes[t].locus} (${t ? `the gene ${t} after the start` : "the first gene"} of ${S.label})`;
         }
-        if (gi < 0 && X.ori) { gi = atOri(X); flip = false; how = `the replication origin estimated from GC skew (${(X.ori / 1e6).toFixed(2)} Mb; no ${what} counterpart)`; }
       }
-      if (gi < 0) { rotLog.push(`${X.label}: dnaA not found, kept as uploaded`); if (k === refKey) refD = -1; continue; }
-      const remap = rotateGenome(X, gi, flip);
-      remapPairs(k, remap);
-      if (k === refKey) refD = remap[refD];
-      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented to match the reference" : ""}`);
+      if (gi < 0 && X.ori) { gi = atOri(X); flip = false; how = `the replication origin estimated from GC skew (${fmtMb(X.ori)} Mb; dnaA not identified)`; }
+      if (gi < 0) { rotLog.push(`${X.label}: start not found, kept as uploaded`); continue; }
+      remapPairs(k, rotateGenome(X, gi, flip));
+      done.push(k);
+      const note = first && k !== refKey ? ` (orientation anchor, because the reference ${G[refKey].label} is a draft)` : "";
+      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented to match" : ""}${note}`);
     }
   }
   post(88, "Chaining collinear blocks");
