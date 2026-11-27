@@ -1,6 +1,6 @@
 # Genome Synteny Studio
 
-**Open the tool: https://ptemidayo.github.io/genome-synteny-studio/**
+**Open the tool: https://elufisantemidayo.com/genome-synteny-studio/**
 
 Genome Synteny Studio is a browser-based tool for comparing gene order (synteny) between two to five bacterial genomes. Upload your genomes, press one button, and get an interactive, Mauve-style synteny view with publication figures and tables.
 

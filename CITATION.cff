@@ -9,7 +9,7 @@ version: "1.0"
 date-released: "2026-11-27"
 license: MIT
 repository-code: "https://github.com/ptemidayo/genome-synteny-studio"
-url: "https://ptemidayo.github.io/genome-synteny-studio/"
+url: "https://elufisantemidayo.com/genome-synteny-studio/"
 keywords:
   - synteny
   - comparative genomics

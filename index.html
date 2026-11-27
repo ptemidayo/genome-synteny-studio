@@ -1414,7 +1414,7 @@ function summaryTxt(){
 function methodsText(){
   const o = D.opts, ann = ORDER.filter(k => G[k].genesFrom === "annotation").map(k => G[k].label), orf = ORDER.filter(k => G[k].genesFrom === "predicted ORFs").map(k => G[k].label);
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length-1];
-  let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.0 (https://ptemidayo.github.io/genome-synteny-studio), a browser-based tool that compares genomes at the protein level. `;
+  let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.0 (https://elufisantemidayo.com/genome-synteny-studio), a browser-based tool that compares genomes at the protein level. `;
   if (ann.length) t += `Protein-coding genes were taken from the supplied annotation${ann.length > 1 ? "s" : ""} (${list(ann)}). `;
   if (orf.length) t += `For ${list(orf)}, open reading frames of at least ${o.minOrf} bp (start codons ATG, GTG and TTG) were predicted on both strands and the longest non-overlapping frames were kept. `;
   if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA). `;
