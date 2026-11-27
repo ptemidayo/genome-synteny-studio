@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes"
+type: software
+authors:
+  - family-names: Elufisan
+    given-names: Temidayo
+version: "1.0"
+date-released: "2026-11-27"
+license: MIT
+repository-code: "https://github.com/ptemidayo/genome-synteny-studio"
+url: "https://ptemidayo.github.io/genome-synteny-studio/"
+keywords:
+  - synteny
+  - comparative genomics
+  - bacterial genomes
+  - genome alignment
+  - reciprocal best hits

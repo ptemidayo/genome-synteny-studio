@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genome Synteny Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f5f1; --panel:#ffffff; --ink:#1b1d21; --muted:#5d636d; --line:#d8dadf; --soft:#eef0f2;
+  --accent:#1f5fd6; --accent-ink:#ffffff; --mark:#d62728; --canvas:#ffffff; --track:#2b2e33; --tick:#7a7f88;
+  --ok:#237a3b; --warn:#a15c00; --drop:#f0f5ff;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#131518; --panel:#1b1e22; --ink:#e7e8eb; --muted:#a0a6ae; --line:#30343a; --soft:#252930;
+  --accent:#78a9ff; --accent-ink:#0d1420; --mark:#ff5a5f; --canvas:#1b1e22; --track:#d5d8dd; --tick:#8d939c;
+  --ok:#5cc47a; --warn:#f0a63a; --drop:#1d2636; } }
+:root[data-theme="dark"]{
+  --bg:#131518; --panel:#1b1e22; --ink:#e7e8eb; --muted:#a0a6ae; --line:#30343a; --soft:#252930;
+  --accent:#78a9ff; --accent-ink:#0d1420; --mark:#ff5a5f; --canvas:#1b1e22; --track:#d5d8dd; --tick:#8d939c;
+  --ok:#5cc47a; --warn:#f0a63a; --drop:#1d2636; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 16px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;margin-bottom:18px}
+header.top h1{font-size:22px;margin:0;font-weight:600;letter-spacing:-.01em}
+header.top p{margin:0;color:var(--muted);font-size:13px;max-width:760px}
+h2.sec{font-size:15px;font-weight:600;margin:0 0 2px}
+.sec-sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+button{font:inherit;font-size:13px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;padding:8px 16px}
+button.icon{padding:3px 8px;line-height:1.2}
+input[type=text],input[type=number],select{font:inherit;font-size:13px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+input[type=number]{width:84px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);display:flex;flex-direction:column;gap:8px;min-width:0}
+.slot.isref{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.slot-top{display:flex;gap:5px;align-items:center}
+.slot-top .num{font:500 12px "IBM Plex Mono",monospace;color:var(--muted);width:18px;text-align:center}
+.slot-top input{flex:1;min-width:0}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:8px;padding:12px 10px;text-align:center;font-size:12.5px;color:var(--muted);cursor:pointer;background:var(--soft)}
+.drop b{color:var(--ink);font-weight:600}
+.drop.over{border-color:var(--accent);background:var(--drop)}
+.files{list-style:none;margin:0;padding:0;font-size:12px}
+.files li{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.files li span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+.files li span.k{color:var(--muted);font-size:11px;white-space:nowrap}
+.files li button{padding:0 6px;font-size:12px;line-height:1.4}
+.refpick{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.slot.isref .refpick{color:var(--accent);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+details.settings{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.settings summary{cursor:pointer;font-weight:600;font-size:13px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px;margin-top:10px}
+.sgrid label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.sgrid label small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.prog{flex:1;min-width:220px;display:none}
+.prog.on{display:block}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+#pmsg{font-size:12px;color:var(--muted)}
+.err{color:var(--mark);font-size:13px;margin-top:8px;white-space:pre-wrap}
+.howto{font-size:12.5px;color:var(--muted);margin-top:10px}
+.howto summary{cursor:pointer;color:var(--ink);font-weight:600}
+.howto p,.howto ul{margin:6px 0}
+.banner{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:9px;background:var(--drop);border:1px solid var(--line);font-size:13px;margin-bottom:12px}
+.banner b{color:var(--accent)}
+#results{display:none}
+.res-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.res-head h2{font-size:17px;margin:0;font-weight:600}
+.res-head .meta{color:var(--muted);font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.card h3{margin:0 0 4px;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+.card .big{font-size:19px;font-weight:600}
+.card .small{font-size:12px;color:var(--muted)}
+.catbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0;background:var(--soft)}
+.catleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.catleg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:8px 10px;border-bottom:none}
+.bar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
+.bar .hint{margin-left:auto;font-size:12px;color:var(--muted)}
+.bar input[type=text]{width:170px}
+.bar select{max-width:320px}
+.cv{position:relative;background:var(--canvas);border:1px solid var(--line);border-radius:0 0 10px 10px;overflow:hidden;touch-action:none}
+canvas#c{display:block;width:100%;cursor:grab}
+canvas#c.drag{cursor:grabbing}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);padding:8px 2px 14px}
+.legend span::before{content:"";display:inline-block;width:11px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c);border:var(--b,none)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.bar .hint{margin-left:0;width:100%}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:200px;min-width:0}
+.panel h2{font-size:14px;margin:0 0 8px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:3px 10px;font-size:13px}
+.kv div:nth-child(odd){color:var(--muted)}
+.empty{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.list{max-height:420px;overflow:auto;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.row:hover{background:var(--soft)}
+.row .t{font-weight:600}
+.row .p{grid-column:1/-1;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;background:var(--soft);border:1px solid var(--line);color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.link{color:var(--accent);cursor:pointer;text-decoration:underline}
+#tip{position:fixed;pointer-events:none;z-index:9;max-width:340px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none}
+#tip b{font-size:13px}
+input[type=search]{font:inherit;width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--ink);margin-bottom:8px}
+select.full{width:100%;margin-bottom:8px}
+.exports{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}
+.exports .panel{min-height:0}
+.exports .btns{display:flex;flex-wrap:wrap;gap:6px}
+.exports p{font-size:12px;color:var(--muted);margin:6px 0 0}
+textarea#methods{width:100%;min-height:170px;font:12.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:8px;resize:vertical}
+.notes{font-size:12px;color:var(--muted);margin:6px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:.95}
+.foot{font-size:12px;color:var(--muted);margin-top:18px}
+code{font-family:"IBM Plex Mono",monospace;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Genome Synteny Studio</h1>
+    <p>Upload two to five bacterial genomes and get an interactive, Mauve-style synteny view. Everything runs in your browser; no files are uploaded anywhere.</p>
+  </header>
+
+  <section class="box" id="setup">
+    <h2 class="sec">1 · Genomes</h2>
+    <p class="sec-sub">Each genome takes a GenBank file (.gbk/.gbff), a FASTA plus a GFF3 (from Bakta, Prokka, PGAP or NCBI), a GFF3 with a <code>##FASTA</code> section, or a FASTA alone (genes are then predicted). Gzipped files (.gz) work. Tracks are drawn top to bottom in this order.</p>
+    <div class="slots" id="slots"></div>
+    <div class="actions">
+      <button id="addSlot">＋ Add genome</button>
+      <button id="clearAll">Clear all</button>
+      <span style="flex:1"></span>
+      <button id="loadExample">Show the simulated example</button>
+    </div>
+    <details class="settings">
+      <summary>Alignment settings</summary>
+      <div class="sgrid">
+        <label><span>Minimum amino-acid identity (%)<small>for a reciprocal best hit</small></span><input type="number" id="o_minId" min="10" max="100" step="1" value="30"></label>
+        <label><span>Minimum alignment coverage (%)<small>of both proteins</small></span><input type="number" id="o_minCov" min="10" max="100" step="1" value="50"></label>
+        <label><span>Seed word length<small>exact amino-acid words used to find candidates</small></span><select id="o_k"><option value="3">3 (more sensitive, slower)</option><option value="4" selected>4</option><option value="5">5 (faster)</option></select></label>
+        <label><span>Genes that may be skipped<small>inside one collinear block</small></span><input type="number" id="o_maxSkip" min="1" max="50" step="1" value="8"></label>
+        <label><span>Largest gap inside a block (kb)</span><input type="number" id="o_maxGapKb" min="1" max="500" step="1" value="20"></label>
+        <label><span>Minimum genes per block</span><input type="number" id="o_minGenes" min="2" max="50" step="1" value="3"></label>
+        <label><span>Minimum ORF length (bp)<small>only for FASTA without annotation</small></span><input type="number" id="o_minOrf" min="90" max="3000" step="30" value="300"></label>
+        <label><span>Rotate complete chromosomes to start at <i>dnaA</i></span><input type="checkbox" id="o_rotate" checked></label>
+      </div>
+    </details>
+    <div class="runbar">
+      <button class="primary" id="run">Align and draw synteny</button>
+      <div class="prog" id="prog"><div class="pbar"><i id="pfill"></i></div><span id="pmsg"></span></div>
+      <button id="cancel" style="display:none">Cancel</button>
+    </div>
+    <div class="err" id="err"></div>
+    <details class="howto">
+      <summary>How the alignment works</summary>
+      <p>The tool compares genomes at the protein level, which stays sensitive between distant species where DNA alignment (and Mauve) struggles.</p>
+      <ul>
+        <li>Proteins are taken from the annotation, or predicted as open reading frames when only a FASTA is given.</li>
+        <li>Every protein is compared with the proteins of the other genome. Candidates sharing short exact amino-acid words are aligned with a banded Smith–Waterman local alignment (BLOSUM62, gap open 11, extend 1).</li>
+        <li>Pairs that are each other's best hit (reciprocal best hits) above the identity and coverage thresholds become anchors.</li>
+        <li>Anchors are chained in gene order into collinear blocks; a block whose order runs backwards in the second genome is an inversion.</li>
+        <li>Neighbouring tracks are compared for the ribbons; every genome is also compared directly with the reference for gene partners, categories and genome-specific regions.</li>
+      </ul>
+      <p>Five genomes of about 4,000 genes take one to three minutes on a laptop. Larger or draft genomes work too; drafts are drawn as concatenated contigs (largest first) and are not rotated.</p>
+    </details>
+  </section>
+
+  <section id="results">
+    <div class="banner" id="exampleBanner" style="display:none"><b>Example</b><span>These are simulated genomes with a known inversion, translocation, deletion and genomic islands, so you can explore the view. Add your own genomes above and press <i>Align and draw synteny</i>.</span></div>
+    <div class="res-head"><h2 id="resTitle">Synteny</h2><span class="meta" id="resMeta"></span></div>
+    <div class="cards" id="cards"></div>
+
+    <div class="bar">
+      <button id="zin" class="icon" title="Zoom in (+)">＋</button>
+      <button id="zout" class="icon" title="Zoom out (−)">－</button>
+      <button id="reset">Whole genomes</button>
+      <input type="text" id="region" placeholder="Reference region, e.g. 1.2-1.3 Mb">
+      <label><input type="checkbox" id="lock" checked> Keep genomes aligned</label>
+      <label><input type="checkbox" id="scatter"> Show matches outside blocks</label>
+      <select id="mark" title="Outline genes without a counterpart"></select>
+      <span class="hint">Scroll or ＋/－ to zoom · drag to pan · click a gene or block</span>
+    </div>
+    <div class="cv" id="cv"><canvas id="c" tabindex="0" aria-label="Synteny view"></canvas></div>
+    <div class="legend" id="legend"></div>
+
+    <div class="grid">
+      <div class="panel" id="details"><h2>Gene details</h2><p class="empty">Zoom in until genes appear (below about 300 kb), then click a gene.</p></div>
+      <div class="panel">
+        <div class="tabs"><button class="on" data-t="search">Search genes</button><button data-t="regions">Genome-specific regions</button></div>
+        <div id="tab-search">
+          <input type="search" id="q" placeholder="Gene name, product or locus tag (e.g. dnaA, flagell, pilus)">
+          <div class="list" id="hits"></div>
+        </div>
+        <div id="tab-regions" style="display:none">
+          <select class="full" id="regset"></select>
+          <div class="list" id="regs"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exports">
+      <div class="panel">
+        <h2>Figure</h2>
+        <div class="btns">
+          <button data-fig="png300">PNG · 300 dpi</button>
+          <button data-fig="png600">PNG · 600 dpi</button>
+          <button data-fig="svg">SVG · vector</button>
+        </div>
+        <p>Exports the current view on a white background, 7 inches wide (journal double column). Zoom to a region first to export just that region.</p>
+      </div>
+      <div class="panel">
+        <h2>Tables and report</h2>
+        <div class="btns">
+          <button data-out="partners">Gene partners (CSV)</button>
+          <button data-out="blocks">Collinear blocks (CSV)</button>
+          <button data-out="regions">Specific regions (CSV)</button>
+          <button data-out="summary">Summary (TXT)</button>
+          <button data-out="html">Save results as HTML</button>
+        </div>
+        <p>The HTML file opens offline in any browser with these results loaded, and can still run new alignments.</p>
+        <ul class="notes" id="runNotes"></ul>
+      </div>
+      <div class="panel" style="grid-column:1/-1">
+        <h2>Methods text for this run</h2>
+        <textarea id="methods" readonly></textarea>
+        <div class="btns" style="margin-top:6px"><button id="copyMethods">Copy</button></div>
+      </div>
+    </div>
+    <p class="foot" style="border-top:1px solid var(--line);padding-top:12px">Genome Synteny Studio v1.0 · Temidayo Elufisan · <a class="link" href="https://github.com/ptemidayo/genome-synteny-studio" target="_blank" rel="noopener">source code, citation and issues on GitHub</a> · MIT License</p>
+    <p class="foot">Partners are reciprocal best protein hits against the reference. "Syntenic" means the pair sits in a collinear block; other pairs are homologs that have moved. Identities are amino-acid identities of the local alignment. Genome-specific regions are runs of protein-coding genes with no reciprocal best hit (at least 2 genes or 2 kb). This is not a formal orthology analysis; for that, use OrthoFinder or similar.</p>
+  </section>
+  <p class="foot" id="sitefoot">Genome Synteny Studio v1.0 · Temidayo Elufisan · <a class="link" href="https://github.com/ptemidayo/genome-synteny-studio" target="_blank" rel="noopener">GitHub</a> · MIT License · Your files never leave your computer.</p>
+</div>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script type="text/js-worker" id="engine-src">
+/* Synteny engine — runs inside a Web Worker (also loadable in Node for testing).
+   Input message: {cmd:"run", genomes:[{label, files:[{name,text}]}], order:[idx...], ref:idx, opts}
+               or {cmd:"example", opts}
+   Output: progress messages {type:"progress", pct, msg} and {type:"done", result} / {type:"error", msg}  */
+(function (root) {
+"use strict";
+
+// ------------------------------------------------------------------ genetic code
+const AA = "ARNDCQEGHILKMFPSTWYV";
+const AAIDX = new Int8Array(128).fill(20);
+for (let i = 0; i < 20; i++) { AAIDX[AA.charCodeAt(i)] = i; AAIDX[AA.toLowerCase().charCodeAt(i)] = i; }
+const B62 = [
+[4,-1,-2,-2,0,-1,-1,0,-2,-1,-1,-1,-1,-2,-1,1,0,-3,-2,0],
+[-1,5,0,-2,-3,1,0,-2,0,-3,-2,2,-1,-3,-2,-1,-1,-3,-2,-3],
+[-2,0,6,1,-3,0,0,0,1,-3,-3,0,-2,-3,-2,1,0,-4,-2,-3],
+[-2,-2,1,6,-3,0,2,-1,-1,-3,-4,-1,-3,-3,-1,0,-1,-4,-3,-3],
+[0,-3,-3,-3,9,-3,-4,-3,-3,-1,-1,-3,-1,-2,-3,-1,-1,-2,-2,-1],
+[-1,1,0,0,-3,5,2,-2,0,-3,-2,1,0,-3,-1,0,-1,-2,-1,-2],
+[-1,0,0,2,-4,2,5,-2,0,-3,-3,1,-2,-3,-1,0,-1,-3,-2,-2],
+[0,-2,0,-1,-3,-2,-2,6,-2,-4,-4,-2,-3,-3,-2,0,-2,-2,-3,-3],
+[-2,0,1,-1,-3,0,0,-2,8,-3,-3,-1,-2,-1,-2,-1,-2,-2,2,-3],
+[-1,-3,-3,-3,-1,-3,-3,-4,-3,4,2,-3,1,0,-3,-2,-1,-3,-1,3],
+[-1,-2,-3,-4,-1,-2,-3,-4,-3,2,4,-2,2,0,-3,-2,-1,-2,-1,1],
+[-1,2,0,-1,-3,1,1,-2,-1,-3,-2,5,-1,-3,-1,0,-1,-3,-2,-2],
+[-1,-1,-2,-3,-1,0,-2,-3,-2,1,2,-1,5,0,-2,-1,-1,-1,-1,1],
+[-2,-3,-3,-3,-2,-3,-3,-3,-1,0,0,-3,0,6,-4,-2,-2,1,3,-1],
+[-1,-2,-2,-1,-3,-1,-1,-2,-2,-3,-3,-1,-2,-4,7,-1,-1,-4,-3,-2],
+[1,-1,1,0,-1,0,0,0,-1,-2,-2,0,-1,-2,-1,4,1,-3,-2,-2],
+[0,-1,0,-1,-1,-1,-1,-2,-2,-1,-1,-1,-1,-2,-1,1,5,-2,-2,0],
+[-3,-3,-4,-4,-2,-2,-3,-2,-2,-3,-2,-3,-1,1,-4,-3,-2,11,2,-3],
+[-2,-2,-2,-3,-2,-1,-2,-3,2,-1,-1,-2,-1,3,-3,-2,-2,2,7,-1],
+[0,-3,-3,-3,-1,-2,-2,-3,-3,3,1,-2,1,-1,-2,-2,0,-3,-1,4]];
+const SUB = new Int8Array(21 * 21).fill(-1);
+for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) SUB[i * 21 + j] = B62[i][j];
+
+const NT = new Int8Array(128).fill(-1);
+NT[65] = 0; NT[67] = 1; NT[71] = 2; NT[84] = 3; NT[97] = 0; NT[99] = 1; NT[103] = 2; NT[116] = 3; NT[85] = 3; NT[117] = 3;
+// codon index = 16*b1 + 4*b2 + b3 with A=0 C=1 G=2 T=3
+const CODE = "KNKNTTTTRSRSIIMIQHQHPPPPRRRRLLLLEDEDAAAAGGGGVVVV*Y*YSSSS*CWCLFLF";
+const START = new Set([14, 46, 62]); // ATG GTG TTG
+function codonAt(s, i) {
+  const a = NT[s.charCodeAt(i)], b = NT[s.charCodeAt(i + 1)], c = NT[s.charCodeAt(i + 2)];
+  return (a < 0 || b < 0 || c < 0) ? -1 : a * 16 + b * 4 + c;
+}
+function revcomp(s) {
+  const m = { A: "T", C: "G", G: "C", T: "A", a: "t", c: "g", g: "c", t: "a" };
+  let o = new Array(s.length);
+  for (let i = 0, n = s.length; i < n; i++) o[n - 1 - i] = m[s[i]] || "N";
+  return o.join("");
+}
+function translate(nt) {
+  let p = "";
+  for (let i = 0; i + 2 < nt.length; i += 3) { const c = codonAt(nt, i); p += c < 0 ? "X" : CODE[c]; }
+  if (p.length) p = "M" + p.slice(1);          // alternative start codons read as Met
+  return p.replace(/\*$/, "");
+}
+function encodeProt(p) {
+  const a = new Uint8Array(p.length);
+  for (let i = 0; i < p.length; i++) { const c = p.charCodeAt(i); a[i] = c < 128 ? AAIDX[c] : 20; }
+  return a;
+}
+
+// ------------------------------------------------------------------ parsers
+function parseFasta(text) {
+  const recs = []; let cur = null, buf = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith(">")) { if (cur) { cur.seq = buf.join("").toUpperCase(); recs.push(cur); } cur = { id: line.slice(1).trim().split(/\s+/)[0], desc: line.slice(1).trim() }; buf = []; }
+    else if (cur) buf.push(line.replace(/[^A-Za-z]/g, ""));
+  }
+  if (cur) { cur.seq = buf.join("").toUpperCase(); recs.push(cur); }
+  return recs;
+}
+function parseGff(text) {
+  const feats = []; let fasta = null;
+  const lines = text.split(/\r?\n/);
+  for (let k = 0; k < lines.length; k++) {
+    const line = lines[k];
+    if (line.startsWith("##FASTA")) { fasta = parseFasta(lines.slice(k + 1).join("\n")); break; }
+    if (!line || line[0] === "#") continue;
+    const f = line.split("\t"); if (f.length < 9) continue;
+    const type = f[2];
+    if (!/^(CDS|rRNA|tRNA|tmRNA|ncRNA)$/.test(type)) continue;
+    const att = {};
+    for (const kv of f[8].split(";")) { const i = kv.indexOf("="); if (i > 0) { try { att[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { att[kv.slice(0, i)] = kv.slice(i + 1); } } }
+    feats.push({ seqid: f[0], type, s: +f[3], e: +f[4], strand: f[6] === "-" ? -1 : 1, id: att.ID || "", locus: att.locus_tag || att.ID || "", name: att.gene || "",
+                 product: att.product || att.Name || "", pseudo: att.pseudo === "true" });
+  }
+  // merge multi-line features sharing an ID (e.g. frameshifted CDS)
+  const byId = new Map(), out = [];
+  for (const f of feats) {
+    const key = f.id ? f.seqid + "|" + f.id : null;
+    if (key && byId.has(key)) { const g = byId.get(key); g.s = Math.min(g.s, f.s); g.e = Math.max(g.e, f.e); continue; }
+    if (key) byId.set(key, f); out.push(f);
+  }
+  return { feats: out, fasta };
+}
+function parseGenbank(text) {
+  const recs = [];
+  for (const chunk of text.split(/^\/\/\s*$/m)) {
+    if (!/^LOCUS/m.test(chunk)) continue;
+    const id = (chunk.match(/^LOCUS\s+(\S+)/m) || [, "contig"])[1];
+    const org = (chunk.match(/^\s+ORGANISM\s+(.+)$/m) || [, ""])[1].trim();
+    const strain = (chunk.match(/\/strain="([^"]+)"/) || [, ""])[1];
+    const oi = chunk.search(/^ORIGIN/m);
+    const seq = oi >= 0 ? chunk.slice(oi).split(/\r?\n/).slice(1).join("").replace(/[^A-Za-z]/g, "").toUpperCase() : "";
+    const fi = chunk.search(/^FEATURES/m);
+    const featText = fi >= 0 ? chunk.slice(fi, oi >= 0 ? oi : undefined) : "";
+    const feats = [];
+    const lines = featText.split(/\r?\n/).slice(1);
+    let cur = null, lastQ = null;
+    const flush = () => { if (cur) feats.push(cur); cur = null; };
+    for (const line of lines) {
+      const m = line.match(/^ {5}(\S+)\s+(.+)$/);
+      if (m) {
+        flush(); cur = { type: m[1], loc: m[2].trim(), q: {} }; lastQ = null; continue;
+      }
+      if (!cur) continue;
+      const t = line.trim();
+      const q = t.match(/^\/(\w+)(?:=(.*))?$/);
+      if (q) { lastQ = q[1]; cur.q[lastQ] = (q[2] || "").replace(/^"/, ""); }
+      else if (lastQ) cur.q[lastQ] += (lastQ === "translation" ? "" : " ") + t;
+      else cur.loc += t;
+    }
+    flush();
+    const out = [];
+    for (const f of feats) {
+      if (!/^(CDS|rRNA|tRNA|tmRNA|ncRNA)$/.test(f.type)) continue;
+      const nums = (f.loc.match(/\d+/g) || []).map(Number); if (!nums.length) continue;
+      const clean = s => (s || "").replace(/"$/, "").trim();
+      out.push({ seqid: id, type: f.type, s: Math.min(...nums), e: Math.max(...nums), strand: /complement/.test(f.loc) ? -1 : 1,
+                 locus: clean(f.q.locus_tag) || clean(f.q.protein_id) || "", name: clean(f.q.gene), product: clean(f.q.product),
+                 translation: clean(f.q.translation).replace(/\s+/g, ""), pseudo: "pseudo" in f.q || "pseudogene" in f.q });
+    }
+    recs.push({ id, seq, feats: out, org, strain });
+  }
+  return recs;
+}
+
+// ------------------------------------------------------------------ ORF prediction (when no annotation is given)
+function predictOrfs(seq, minLen) {
+  const L = seq.length, cands = [];
+  for (const strand of [1, -1]) {
+    const s = strand === 1 ? seq : revcomp(seq);
+    for (let f = 0; f < 3; f++) {
+      let start = -1;
+      for (let i = f; i + 2 < L; i += 3) {
+        const c = codonAt(s, i);
+        if (c < 0) { start = -1; continue; }
+        if (CODE[c] === "*") {
+          if (start >= 0 && i + 3 - start >= minLen) {
+            const a = start, b = i + 2;      // positions on s (0-based)
+            if (strand === 1) cands.push([a + 1, b + 1, 1]); else cands.push([L - b, L - a, -1]);
+          }
+          start = -1;
+        } else if (start < 0 && START.has(c)) start = i;
+      }
+    }
+  }
+  cands.sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]));
+  const used = new Uint8Array(L + 2), out = [];
+  for (const [s, e, st] of cands) {
+    let ov = 0; for (let p = s; p <= e; p++) ov += used[p];
+    if (ov > 60) continue;
+    for (let p = s; p <= e; p++) used[p] = 1;
+    out.push([s, e, st]);
+  }
+  return out.sort((x, y) => x[0] - y[0]);
+}
+
+// ------------------------------------------------------------------ build one genome from its files
+function cleanDesc(d) {
+  let t = d.replace(/^\S+\s*/, "").replace(/,?\s*(complete genome|complete sequence|whole genome shotgun sequence|genome assembly.*|chromosome.*|plasmid.*|contig.*|scaffold.*|\bDNA\b.*)$/i, "").trim();
+  return /^[A-Z][a-z]+ /.test(t) && t.length < 90 ? t : "";
+}
+function buildGenome(spec, opts) {
+  let contigs = [], feats = [], org = "", fromAnnot = false, fdesc = "", notes = [];
+  for (const f of spec.files) {
+    const t = f.text, n = f.name.toLowerCase();
+    if (/^LOCUS/m.test(t.slice(0, 5000)) || /\.(gb|gbk|gbff|genbank)$/.test(n)) {
+      for (const r of parseGenbank(t)) { contigs.push({ id: r.id, seq: r.seq }); feats.push(...r.feats); org = org || (r.org + (r.strain && r.org.indexOf(r.strain) < 0 ? " " + r.strain : "")); }
+      fromAnnot = true;
+    } else if (/^##gff-version|\t(CDS|gene)\t/m.test(t.slice(0, 20000)) || /\.gff3?$/.test(n)) {
+      const g = parseGff(t); feats.push(...g.feats); fromAnnot = true;
+      if (g.fasta) contigs.push(...g.fasta.map(r => ({ id: r.id, seq: r.seq })));
+    } else if (/^>/m.test(t.slice(0, 1000))) {
+      const recs = parseFasta(t); contigs.push(...recs.map(r => ({ id: r.id, seq: r.seq })));
+      if (!fdesc && recs.length) fdesc = cleanDesc(recs[0].desc);
+    }
+  }
+  if (!contigs.length) throw new Error(`${spec.label}: no sequence found. Add a FASTA or GenBank file (a GFF3 alone needs a ##FASTA section).`);
+  // concatenate contigs (largest first) with 100-N spacers
+  contigs.sort((a, b) => b.seq.length - a.seq.length);
+  const off = new Map(); let pos = 0; const parts = [], ctg = [];
+  for (const c of contigs) { off.set(c.id, pos); ctg.push([pos + 1, pos + c.seq.length, c.id]); parts.push(c.seq); pos += c.seq.length + 100; }
+  const seq = parts.join("N".repeat(100)); const L = seq.length;
+  let gcN = 0, atN = 0;
+  for (let i = 0; i < L; i++) { const c = seq.charCodeAt(i); if (c === 71 || c === 67) gcN++; else if (c === 65 || c === 84) atN++; }
+  const genes = [];
+  const lenOf = new Map(contigs.map(c => [c.id, c.seq.length]));
+  const usable = feats.filter(f => off.has(f.seqid) && (f.e - f.s < 100000 || f.type !== "CDS") && f.e <= lenOf.get(f.seqid));
+  if (fromAnnot && feats.length && !usable.length) notes.push("annotation sequence names did not match the sequence file, so genes were predicted instead");
+  else if (fromAnnot && !feats.length) notes.push("no gene features found in the annotation, so genes were predicted instead");
+  if (fromAnnot && usable.length) {
+    for (const f of usable) {
+      const o = off.get(f.seqid), s = f.s + o, e = f.e + o;
+      let prot = null, type = f.type === "CDS" ? (f.pseudo ? "P" : "C") : f.type === "rRNA" ? "R" : f.type === "tRNA" ? "T" : "N";
+      if (type === "C") {
+        prot = f.translation || translate(f.strand === 1 ? seq.slice(s - 1, e) : revcomp(seq.slice(s - 1, e)));
+        if (prot.length < 30) type = "P";
+      }
+      genes.push({ s, e, strand: f.strand, type, locus: f.locus || `${spec.key}_${genes.length + 1}`, name: f.name || "", product: f.product || "", prot });
+    }
+  } else {
+    const orfs = predictOrfs(seq, opts.minOrf || 300);
+    orfs.forEach(([s, e, st], i) => genes.push({ s, e, strand: st, type: "C", locus: `${spec.key}_ORF${String(i + 1).padStart(5, "0")}`, name: "", product: "predicted ORF",
+      prot: translate(st === 1 ? seq.slice(s - 1, e) : revcomp(seq.slice(s - 1, e))) }));
+  }
+  genes.sort((a, b) => a.s - b.s);
+  return { label: spec.label || org || fdesc || spec.fallback || spec.key, org, notes, key: spec.key, len: L, gc: 100 * gcN / Math.max(1, gcN + atN), contigs: ctg, genes,
+           genesFrom: fromAnnot && usable.length ? "annotation" : "predicted ORFs" };
+}
+
+// ------------------------------------------------------------------ protein k-mer index and alignment
+function buildIndex(G, k) {
+  const prots = G.genes.map(g => g.type === "C" && g.prot ? encodeProt(g.prot) : null);
+  const K = Math.pow(20, k), cnt = new Uint32Array(K + 1);
+  const keyAt = (a, p) => { let v = 0; for (let t = 0; t < k; t++) { const x = a[p + t]; if (x > 19) return -1; v = v * 20 + x; } return v; };
+  for (const a of prots) if (a) for (let p = 0; p + k <= a.length; p++) { const v = keyAt(a, p); if (v >= 0) cnt[v + 1]++; }
+  for (let i = 1; i <= K; i++) cnt[i] += cnt[i - 1];
+  const total = cnt[K], pid = new Int32Array(total), ppos = new Int32Array(total), fill = cnt.slice(0, K);
+  prots.forEach((a, j) => { if (a) for (let p = 0; p + k <= a.length; p++) { const v = keyAt(a, p); if (v >= 0) { const w = fill[v]++; pid[w] = j; ppos[w] = p; } } });
+  return { k, prots, start: cnt, pid, ppos, keyAt };
+}
+
+let TB = new Uint8Array(1 << 18), HB = new Int32Array(1 << 18), EB = new Int32Array(1 << 18), FB = new Int32Array(1 << 18);
+function swBanded(q, s, diag, W) {      // local Smith-Waterman, affine gaps (11/1), band around diagonal q-s=diag
+  const m = q.length, n = s.length, BW = 2 * W + 1, GO = 12, GE = 1, NEG = -1e9;
+  const NC = (m + 1) * BW;
+  if (TB.length < NC) { TB = new Uint8Array(NC * 2); HB = new Int32Array(NC * 2); EB = new Int32Array(NC * 2); FB = new Int32Array(NC * 2); }
+  const H = HB, E = EB, F = FB;
+  H.fill(0, 0, BW); E.fill(NEG, 0, BW); F.fill(NEG, 0, BW);
+  let best = 0, bi = 0, bk = 0;
+  for (let i = 1; i <= m; i++) {
+    const row = i * BW, prow = (i - 1) * BW, j0 = i - diag - W, qi = q[i - 1] * 21;
+    for (let kk = 0; kk < BW; kk++) {
+      const j = j0 + kk; const c = row + kk;
+      if (j < 1 || j > n) { H[c] = 0; E[c] = NEG; F[c] = NEG; TB[c] = 0; continue; }
+      // E: from (i-1, j) -> band offset kk+1 in previous row
+      let e = NEG, eb = 0;
+      if (kk + 1 < BW) { const h1 = H[prow + kk + 1] - GO, e1 = E[prow + kk + 1] - GE; if (h1 >= e1) { e = h1; eb = 0; } else { e = e1; eb = 1; } }
+      // F: from (i, j-1) -> offset kk-1 in this row
+      let f = NEG, fb = 0;
+      if (kk > 0) { const h2 = H[c - 1] - GO, f2 = F[c - 1] - GE; if (h2 >= f2) { f = h2; fb = 0; } else { f = f2; fb = 1; } }
+      const d = H[prow + kk] + SUB[qi + s[j - 1]];
+      let h = 0, hb = 0;
+      if (d > h) { h = d; hb = 1; }
+      if (e > h) { h = e; hb = 2; }
+      if (f > h) { h = f; hb = 3; }
+      H[c] = h; E[c] = e; F[c] = f;
+      TB[c] = hb | (eb << 2) | (fb << 3);
+      if (h > best) { best = h; bi = i; bk = kk; }
+    }
+  }
+  if (best <= 0) return null;
+  // traceback
+  let i = bi, kk = bk, state = 0, match = 0, cols = 0, qEnd = bi, sEnd = bi - diag - W + bk, qStart = bi, sStart = sEnd;
+  while (i > 0) {
+    const c = i * BW + kk, t = TB[c], j = i - diag - W + kk;
+    if (state === 0) {
+      const hb = t & 3;
+      if (hb === 0) break;
+      if (hb === 1) { cols++; if (q[i - 1] === s[j - 1] && q[i - 1] < 20) match++; qStart = i; sStart = j; i--; continue; }   // kk unchanged on diagonal
+      state = hb === 2 ? 1 : 2; continue;
+    }
+    if (state === 1) { const eb = (t >> 2) & 1; cols++; i--; kk++; if (!eb) state = 0; continue; }       // gap in subject
+    if (state === 2) { const fb = (t >> 3) & 1; cols++; kk--; if (!fb) state = 0; continue; }            // gap in query
+  }
+  return { score: best, idy: cols ? match / cols : 0, covQ: (qEnd - qStart + 1) / m, covS: (sEnd - sStart + 1) / n };
+}
+
+function bestHits(A, B, idxB, opts, cache, swapKey, onTick) {
+  const k = idxB.k, nB = B.genes.length, acc = new Int32Array(nB), dsum = new Float64Array(nB), touched = [];
+  const res = new Int32Array(A.genes.length).fill(-1), resAln = new Array(A.genes.length).fill(null);
+  const maxOcc = opts.maxOcc || 80;
+  const protsA = A.genes.map(g => g.type === "C" && g.prot ? encodeProt(g.prot) : null);
+  for (let i = 0; i < protsA.length; i++) {
+    if (onTick && (i & 255) === 0) onTick(i / protsA.length);
+    const q = protsA[i]; if (!q || q.length < 30) continue;
+    for (let p = 0; p + k <= q.length; p++) {
+      const v = idxB.keyAt(q, p); if (v < 0) continue;
+      const a0 = idxB.start[v], a1 = idxB.start[v + 1];
+      if (a1 - a0 > maxOcc) continue;
+      for (let w = a0; w < a1; w++) { const j = idxB.pid[w]; if (acc[j] === 0) touched.push(j); acc[j]++; dsum[j] += p - idxB.ppos[w]; }
+    }
+    // top candidates
+    let cand = touched.filter(j => acc[j] >= (opts.minShared || 3)).sort((x, y) => acc[y] - acc[x]).slice(0, 4);
+    if (cand.length > 1) { const top = acc[cand[0]]; cand = cand.filter(j => acc[j] >= top * 0.2); }
+    let best = -1, bestScore = 0, bestA = null;
+    for (const j of cand) {
+      const key = swapKey ? j * 1e6 + i : i * 1e6 + j;
+      let aln = cache.get(key);
+      if (aln === undefined) {
+        const s = idxB.prots[j], diag = Math.round(dsum[j] / acc[j]);
+        const W = Math.min(220, Math.max(40, Math.abs(q.length - s.length) + 24));
+        aln = swBanded(q, s, diag, W);
+        if (aln && swapKey) aln = { score: aln.score, idy: aln.idy, covQ: aln.covS, covS: aln.covQ };   // store in A->B orientation of the cache key
+        cache.set(key, aln);
+        if (aln && swapKey) aln = { score: aln.score, idy: aln.idy, covQ: aln.covS, covS: aln.covQ };
+      } else if (aln && swapKey) aln = { score: aln.score, idy: aln.idy, covQ: aln.covS, covS: aln.covQ };
+      if (!aln) continue;
+      if (aln.idy * 100 < opts.minId || Math.min(aln.covQ, aln.covS) * 100 < opts.minCov) continue;
+      if (aln.score > bestScore) { bestScore = aln.score; best = j; bestA = aln; }
+    }
+    res[i] = best; resAln[i] = bestA;
+    for (const j of touched) { acc[j] = 0; dsum[j] = 0; }
+    touched.length = 0;
+  }
+  return { best: res, aln: resAln };
+}
+
+function rbh(A, B, idx, opts, progress) {
+  const cache = new Map();
+  const ab = bestHits(A, B, idx[B.key], opts, cache, false, f => progress(f * 0.5));
+  const ba = bestHits(B, A, idx[A.key], opts, cache, true, f => progress(0.5 + f * 0.5));
+  const anchors = [];
+  for (let i = 0; i < ab.best.length; i++) {
+    const j = ab.best[i];
+    if (j >= 0 && ba.best[j] === i) anchors.push({ a: i, b: j, idy: ab.aln[i].idy, cov: Math.min(ab.aln[i].covQ, ab.aln[i].covS) });
+  }
+  return anchors;
+}
+
+// ------------------------------------------------------------------ rotation to dnaA
+function findDnaA(G) {
+  return G.genes.findIndex(g => g.type === "C" && (/^dnaA$/i.test(g.name) || /chromosomal replication initiat|replication initiator protein dnaA|^DnaA\b/i.test(g.product)));
+}
+function rotateGenome(G, gi, flip) {
+  const g0 = G.genes[gi], L = G.len;
+  if (!flip) {
+    const sh = g0.s - 1;
+    for (const g of G.genes) { g.s = ((g.s - 1 - sh + L) % L) + 1; g.e = ((g.e - 1 - sh + L) % L) + 1; if (g.e < g.s) g.e = L; }
+  } else {
+    const end = g0.e;
+    for (const g of G.genes) {
+      const ns = ((end - g.e + L) % L) + 1, ne = ((end - g.s + L) % L) + 1;
+      g.s = ns; g.e = ne < ns ? L : ne; g.strand = -g.strand;
+    }
+  }
+  const order = G.genes.map((g, i) => i).sort((x, y) => G.genes[x].s - G.genes[y].s);
+  const remap = new Int32Array(order.length); order.forEach((old, nw) => remap[old] = nw);
+  G.genes = order.map(i => G.genes[i]);
+  G.contigs = [[1, L, G.contigs[0][2]]];
+  return remap;
+}
+
+// ------------------------------------------------------------------ chaining anchors into collinear blocks (gene order)
+function chainBlocks(A, B, anchors, opts) {
+  const maxSkip = opts.maxSkip, maxGap = opts.maxGapKb * 1000, minGenes = opts.minGenes;
+  const sorted = anchors.map((x, i) => i).sort((p, q) => anchors[p].a - anchors[q].a);
+  const blocks = [], active = [];
+  for (const id of sorted) {
+    const x = anchors[id]; let placed = false;
+    for (let t = active.length - 1; t >= 0; t--) {
+      const b = active[t], y = anchors[b.items[b.items.length - 1]];
+      const dA = x.a - y.a, dB = x.b - y.b;
+      if (dA > maxSkip) { active.splice(t, 1); continue; }
+      if (dB === 0 || Math.abs(dB) > maxSkip) continue;
+      const dir = Math.sign(dB); if (b.dir && dir !== b.dir) continue;
+      const gapA = A.genes[x.a].s - A.genes[y.a].e, gapB = dir > 0 ? B.genes[x.b].s - B.genes[y.b].e : B.genes[y.b].s - B.genes[x.b].e;
+      if (gapA > maxGap || gapB > maxGap) continue;
+      b.dir = dir; b.items.push(id); placed = true;
+      active.splice(t, 1); active.push(b); break;
+    }
+    if (!placed) { const b = { dir: 0, items: [id] }; blocks.push(b); active.push(b); if (active.length > 6) active.shift(); }
+  }
+  const out = [];
+  for (const b of blocks) {
+    if (b.items.length < minGenes) continue;
+    let aS = Infinity, aE = 0, bS = Infinity, bE = 0, idy = 0;
+    for (const id of b.items) {
+      const x = anchors[id], ga = A.genes[x.a], gb = B.genes[x.b];
+      aS = Math.min(aS, ga.s); aE = Math.max(aE, ga.e); bS = Math.min(bS, gb.s); bE = Math.max(bE, gb.e); idy += x.idy;
+    }
+    const bi = out.length;
+    for (const id of b.items) anchors[id].block = bi;
+    out.push({ aS, aE, bS, bE, dir: b.dir || 1, n: b.items.length, idy: idy / b.items.length });
+  }
+  for (const x of anchors) if (x.block === undefined) x.block = -1;
+  return out;
+}
+function union(iv) {
+  iv.sort((a, b) => a[0] - b[0]); let tot = 0, cs = null, ce = null;
+  for (const [s, e] of iv) { if (ce === null || s > ce + 1) { if (ce !== null) tot += ce - cs + 1; cs = s; ce = e; } else ce = Math.max(ce, e); }
+  return ce === null ? tot : tot + ce - cs + 1;
+}
+
+// ------------------------------------------------------------------ main pipeline
+function analyse(genomes, orderKeys, refKey, opts, post) {
+  const G = {}; for (const g of genomes) G[g.key] = g;
+  const others = orderKeys.filter(k => k !== refKey);
+  const pairs = new Map();      // "A|B" -> anchors (A,B keys)
+  const want = [];
+  for (let i = 0; i + 1 < orderKeys.length; i++) want.push([orderKeys[i], orderKeys[i + 1]]);
+  for (const X of others) if (!want.some(([a, b]) => (a === refKey && b === X) || (a === X && b === refKey))) want.push([refKey, X]);
+  post(12, "Indexing proteins");
+  const idx = {}; for (const k of orderKeys) idx[k] = buildIndex(G[k], opts.k);
+  want.forEach(([a, b], n) => {
+    const base = 15 + 70 * n / want.length, span = 70 / want.length;
+    post(base, `Comparing proteins: ${G[a].label} vs ${G[b].label}`);
+    let last = 0;
+    const anchors = rbh(G[a], G[b], idx, opts, f => { if (f - last > 0.1) { last = f; post(base + span * f, `Comparing proteins: ${G[a].label} vs ${G[b].label}`); } });
+    pairs.set(a + "|" + b, anchors);
+  });
+  const getPair = (a, b) => {
+    if (pairs.has(a + "|" + b)) return pairs.get(a + "|" + b).map(x => ({ ...x }));
+    return pairs.get(b + "|" + a).map(x => ({ a: x.b, b: x.a, idy: x.idy, cov: x.cov }));
+  };
+  // rotation to dnaA
+  const rotLog = [];
+  if (opts.rotate) {
+    const remapPairs = (k, remap) => { for (const [key, an] of pairs) { const [a, b] = key.split("|"); for (const x of an) { if (a === k) x.a = remap[x.a]; if (b === k) x.b = remap[x.b]; } } };
+    const refG = G[refKey]; let refD = findDnaA(refG);
+    const keys = [refKey, ...others];
+    for (const k of keys) {
+      const X = G[k];
+      if (X.contigs.length > 1) { rotLog.push(`${X.label}: draft genome (${X.contigs.length} contigs), kept as uploaded`); if (k === refKey) refD = -1; continue; }
+      let gi = k === refKey ? refD : findDnaA(X), flip = gi >= 0 && X.genes[gi].strand === -1, how = "dnaA";
+      if (gi < 0 && k !== refKey && refD >= 0) {
+        // dnaA not annotated/predicted here: use the partner of dnaA, or of the nearest downstream reference gene that has one
+        const an = getPair(refKey, k);
+        for (let t = 0; t < 30 && gi < 0; t++) {
+          const ri = (refD + t) % refG.genes.length, p = an.find(x => x.a === ri);
+          if (!p) continue;
+          gi = p.b; flip = X.genes[p.b].strand !== refG.genes[ri].strand; how = t ? `the counterpart of ${refG.genes[ri].locus} (${t} gene${t > 1 ? "s" : ""} after dnaA in ${refG.label})` : "the counterpart of dnaA";
+        }
+      }
+      if (gi < 0) { rotLog.push(`${X.label}: dnaA not found, kept as uploaded`); if (k === refKey) refD = -1; continue; }
+      const remap = rotateGenome(X, gi, flip);
+      remapPairs(k, remap);
+      if (k === refKey) refD = remap[refD];
+      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented" : ""}`);
+    }
+  }
+  post(88, "Chaining collinear blocks");
+  // adjacent pairs for drawing
+  const adj = [];
+  for (let i = 0; i + 1 < orderKeys.length; i++) {
+    const a = orderKeys[i], b = orderKeys[i + 1], an = getPair(a, b);
+    const blocks = chainBlocks(G[a], G[b], an, opts);
+    adj.push({ a, b, anchors: an, blocks });
+  }
+  // reference comparisons for partners, categories, regions, stats
+  const ref = G[refKey], vs = {};
+  for (const X of others) {
+    const an = getPair(refKey, X), blocks = chainBlocks(ref, G[X], an, opts);
+    const pRef = new Int32Array(ref.genes.length).fill(-2), iRef = new Float32Array(ref.genes.length), sRef = new Int8Array(ref.genes.length);
+    const pX = new Int32Array(G[X].genes.length).fill(-2), iX = new Float32Array(G[X].genes.length), sX = new Int8Array(G[X].genes.length);
+    for (const x of an) { pRef[x.a] = x.b; iRef[x.a] = x.idy; sRef[x.a] = x.block >= 0 ? 1 : 0; pX[x.b] = x.a; iX[x.b] = x.idy; sX[x.b] = x.block >= 0 ? 1 : 0; }
+    const nC = ref.genes.filter(g => g.type === "C").length, nXC = G[X].genes.filter(g => g.type === "C").length;
+    const inBlk = an.filter(x => x.block >= 0).length;
+    vs[X] = {
+      pRef: Array.from(pRef), iRef: Array.from(iRef, v => Math.round(v * 1000) / 10), sRef: Array.from(sRef),
+      pX: Array.from(pX), iX: Array.from(iX, v => Math.round(v * 1000) / 10), sX: Array.from(sX),
+      blocks: blocks.map(b => [b.aS, b.aE, b.bS, b.bE, b.dir, b.n, Math.round(b.idy * 1000) / 10]),
+      stats: { anchors: an.length, inBlocks: inBlk, blocks: blocks.length, inverted: blocks.filter(b => b.dir < 0).length,
+               invBp: union(blocks.filter(b => b.dir < 0).map(b => [b.aS, b.aE])),
+               refCov: union(blocks.map(b => [b.aS, b.aE])) / ref.len * 100, xCov: union(blocks.map(b => [b.bS, b.bE])) / G[X].len * 100,
+               meanIdy: an.length ? an.reduce((s, x) => s + x.idy, 0) / an.length * 100 : 0,
+               refCds: nC, refWith: an.length, xCds: nXC }
+    };
+  }
+  // categories
+  const refOnly = ref.label + " only", cats = [], catCounts = {};
+  ref.genes.forEach((g, i) => {
+    const pres = others.filter(X => vs[X].pRef[i] !== -2);
+    const c = pres.length === others.length ? (others.length ? `core (all ${orderKeys.length})` : "all") : !pres.length ? refOnly :
+      ref.label + " + " + pres.map(X => G[X].label).join(" + ") + " only";
+    cats.push(c); if (g.type === "C") catCounts[c] = (catCounts[c] || 0) + 1;
+  });
+  const regions = {}, regionSets = [];
+  const runs = (genes, absent) => {
+    const out = []; let cur = [];
+    genes.forEach((g, i) => { if (g.type === "C" && absent[i]) cur.push(i); else if (g.type === "C" && cur.length) { out.push(cur); cur = []; } });
+    if (cur.length) out.push(cur);
+    return out.map(r => ({ s: genes[r[0]].s, e: genes[r[r.length - 1]].e, g: r })).filter(r => r.g.length >= 2 || r.e - r.s + 1 >= 2000);
+  };
+  if (others.length) { regions.ref_only = runs(ref.genes, cats.map(c => c === refOnly)); regionSets.push(["ref_only", `${ref.label} only (no counterpart in any other genome)`, refKey]); }
+  for (const X of others) {
+    regions["ref_not_" + X] = runs(ref.genes, vs[X].pRef.map(p => p === -2));
+    regions[X + "_not_ref"] = runs(G[X].genes, vs[X].pX.map(p => p === -2));
+    regionSets.push(["ref_not_" + X, `${ref.label} genes without a counterpart in ${G[X].label}`, refKey]);
+    regionSets.push([X + "_not_ref", `${G[X].label} genes without a counterpart in ${ref.label}`, X]);
+  }
+  post(96, "Preparing the view");
+  const pack = g => ({ label: g.label, org: g.org, key: g.key, len: g.len, gc: Math.round(g.gc * 100) / 100, contigs: g.contigs, genesFrom: g.genesFrom, notes: g.notes || [],
+    genes: g.genes.map(x => [x.s, x.e, x.strand, x.type, x.locus, x.name, x.product.slice(0, 160)]) });
+  return {
+    order: orderKeys, ref: refKey, genomes: Object.fromEntries(orderKeys.map(k => [k, pack(G[k])])),
+    adj: adj.map(p => ({ a: p.a, b: p.b, anchors: p.anchors.map(x => [x.a, x.b, Math.round(x.idy * 1000) / 10, x.block]),
+                         blocks: p.blocks.map(b => [b.aS, b.aE, b.bS, b.bE, b.dir, b.n, Math.round(b.idy * 1000) / 10]) })),
+    vs, cats, catCounts, refOnly, regions, regionSets, rotLog, opts
+  };
+}
+
+// ------------------------------------------------------------------ simulated example genomes
+function makeExample(NG) {
+  NG = NG || 420;
+  let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const AAW = "AAAAAAAALLLLLLLLLLGGGGGGGVVVVVVVEEEEEESSSSSSIIIIIIKKKKKRRRRRDDDDDTTTTTPPPPNNNNQQQQFFFFYYYMMHHCW";
+  const COD = {}; for (let c = 0; c < 64; c++) { const a = CODE[c]; (COD[a] = COD[a] || []).push(c); }
+  const NTS = "ACGT", cs = c => NTS[c >> 4] + NTS[(c >> 2) & 3] + NTS[c & 3];
+  const PRODUCTS = ["ABC transporter ATP-binding protein", "Type IV pilus assembly protein PilB", "flagellar motor switch protein FliM", "outer membrane protein assembly factor",
+    "peptidoglycan endopeptidase", "TonB-dependent receptor", "sensor histidine kinase", "response regulator", "DNA gyrase subunit A", "RNA polymerase sigma factor",
+    "50S ribosomal protein L2", "30S ribosomal protein S7", "glycosyltransferase", "methyl-accepting chemotaxis protein", "serine protease", "lipoprotein",
+    "hypothetical protein", "hypothetical protein", "hypothetical protein", "hypothetical protein", "transcriptional regulator", "thioredoxin", "alpha/beta hydrolase"];
+  const NAMES = { "Type IV pilus assembly protein PilB": "pilB", "flagellar motor switch protein FliM": "fliM", "DNA gyrase subunit A": "gyrA" };
+  const newGene = () => { const L = 120 + Math.floor(rnd() * 420); let p = "M"; for (let i = 1; i < L; i++) p += pick(AAW); const product = pick(PRODUCTS); return { p, product, name: NAMES[product] || "", strand: rnd() < 0.5 ? 1 : -1 }; };
+  const base = [{ p: "M" + Array.from({ length: 460 }, () => pick(AAW)).join("").slice(1), product: "chromosomal replication initiator protein DnaA", name: "dnaA", strand: 1 }];
+  for (let i = 1; i < NG; i++) base.push(newGene());
+  const mutate = (genes, rate) => genes.map(g => ({ ...g, p: Array.from(g.p, (c, i) => i > 0 && rnd() < rate ? pick(AAW) : c).join("") }));
+  const invert = (gs, a, b) => [...gs.slice(0, a), ...gs.slice(a, b).reverse().map(g => ({ ...g, strand: -g.strand })), ...gs.slice(b)];
+  const move = (gs, a, b, to) => { const seg = gs.slice(a, b), rest = [...gs.slice(0, a), ...gs.slice(b)]; return [...rest.slice(0, to), ...seg, ...rest.slice(to)]; };
+  const island = n => Array.from({ length: n }, newGene);
+  const toGenome = (key, label, gs, prefix) => {
+    const parts = [], genes = []; let pos = 0;
+    gs.forEach((g, i) => {
+      const ig = 40 + Math.floor(rnd() * 160); let s = ""; for (let t = 0; t < ig; t++) s += NTS[Math.floor(rnd() * 4)]; parts.push(s); pos += ig;
+      let nt = ""; for (const a of g.p) nt += cs(pick(COD[a])); nt += cs(pick(COD["*"]));
+      if (g.strand < 0) nt = revcomp(nt);
+      parts.push(nt); genes.push({ s: pos + 1, e: pos + nt.length, strand: g.strand, type: "C", locus: `${prefix}_${String((i + 1) * 5).padStart(5, "0")}`, name: g.name, product: g.product, prot: g.p }); pos += nt.length;
+    });
+    const seq = parts.join(""); let gc = 0; for (const c of seq) if (c === "G" || c === "C") gc++;
+    return { key, label, org: label, seq, len: seq.length, gc: 100 * gc / seq.length, contigs: [[1, seq.length, key]], genes, genesFrom: "simulated annotation" };
+  };
+  const A = base;
+  let B = mutate(A, 0.10); B = invert(B, 120, 160); B = [...B.slice(0, 300), ...island(14), ...B.slice(300)];
+  let C = mutate(A, 0.32); C = invert(C, 60, 140); C = move(C, 250, 290, 330); C = [...C.slice(0, 200), ...island(10), ...C.slice(200)];
+  let D = mutate(A, 0.48); D = invert(D, 150, 290); D = [...D.slice(0, 30), ...D.slice(70)]; D = [...D.slice(0, 300), ...island(9), ...D.slice(300)];
+  const A2 = [...A.slice(0, 360), ...island(8), ...A.slice(360)];
+  return [toGenome("G2", "Example B", B, "EXB"), toGenome("G1", "Example A", A2, "EXA"), toGenome("G3", "Example C", C, "EXC"), toGenome("G4", "Example D", D, "EXD")];
+}
+
+// ------------------------------------------------------------------ worker entry
+function handle(msg, post) {
+  const opts = Object.assign({ k: 4, minId: 30, minCov: 50, minShared: 3, maxOcc: 80, maxSkip: 8, maxGapKb: 20, minGenes: 3, rotate: true, minOrf: 300 }, msg.opts || {});
+  const prog = (pct, m) => post({ type: "progress", pct, msg: m });
+  try {
+    let genomes, order, ref;
+    if (msg.cmd === "example") {
+      prog(3, "Simulating example genomes");
+      genomes = makeExample(); order = genomes.map(g => g.key); ref = "G1";
+    } else {
+      genomes = msg.genomes.map((g, i) => { prog(2 + 8 * i / msg.genomes.length, `Reading ${g.label || "genome " + (i + 1)}`); return buildGenome({ ...g, key: "G" + (i + 1) }, opts); });
+      order = msg.order.map(i => "G" + (i + 1)); ref = "G" + (msg.ref + 1);
+      genomes.forEach(g => { if (g.genes.filter(x => x.type === "C").length < 10) throw new Error(`${g.label}: fewer than 10 protein-coding genes found. Check the file format.`); });
+    }
+    const t0 = Date.now();
+    const result = analyse(genomes, order, ref, opts, prog);
+    result.seconds = (Date.now() - t0) / 1000; result.example = msg.cmd === "example";
+    post({ type: "done", result });
+  } catch (e) { post({ type: "error", msg: e.message || String(e) }); }
+}
+root.SyntenyEngine = { handle, parseGenbank, parseGff, parseFasta, predictOrfs, translate, swBanded, encodeProt, makeExample, analyse, buildGenome };
+if (typeof self !== "undefined" && typeof self.postMessage === "function" && typeof window === "undefined") {
+  self.onmessage = ev => handle(ev.data, m => self.postMessage(m));
+}
+})(typeof self !== "undefined" ? self : globalThis);
+
+</script>
+<script>
+"use strict";
+const PRE_TAG = "<scr" + 'ipt type="application/json" id="pre' + 'load">', END_TAG = "</scr" + "ipt>", ENGINE_TAG = "<scr" + 'ipt type="text/js-worker" id="engine' + '-src">';
+const PRISTINE = (() => { let h = "<!doctype html>\n" + document.documentElement.outerHTML; const a = h.indexOf(PRE_TAG); if (a >= 0){ const b = h.indexOf(END_TAG, a); h = h.slice(0, a) + h.slice(b + END_TAG.length).replace(/^\n/, ""); } return h; })();
+const ENGINE_SRC = document.getElementById("engine-src").textContent;
+const $ = s => document.querySelector(s);
+const FONT = '"IBM Plex Sans", system-ui, sans-serif';
+const MAXG = 5;
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const kb = n => n >= 1e6 ? (n/1e6).toFixed(2)+" Mb" : n >= 1e3 ? (n/1e3).toFixed(1)+" kb" : Math.round(n)+" bp";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); }
+
+// ================================================================ file saving
+let DL = null;
+(async () => { try { DL = await (window.claude && window.claude.use ? window.claude.use("downloads") : null); } catch (e) { DL = null; } })();
+async function saveFile(name, data){
+  if (DL){
+    try { await DL.save({filename:name, data}); toast("Saved " + name); return; }
+    catch (e){
+      const c = e && e.code;
+      if (c === "declined") return;
+      if (c === "rate_limited"){ toast("Another save is waiting for your confirmation"); return; }
+      if (c === "too_large"){ toast("File too large to save here"); return; }
+    }
+  }
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+
+// ================================================================ genome slots
+let slots = [], refId = null, nextId = 1;
+const FILE_RE = /\.(fa|fasta|fna|fas|fsa|ffn|fsta|seq|gb|gbk|gbff|genbank|gff|gff3|txt)(\.gz)?$/i;
+function addSlot(){ if (slots.length >= MAXG) return null; const s = {id: nextId++, label: "", files: []}; slots.push(s); if (refId === null) refId = s.id; renderSlots(); return s; }
+function kindOf(name){ const n = name.toLowerCase().replace(/\.gz$/, ""); return /\.(gb|gbk|gbff|genbank)$/.test(n) ? "GenBank" : /\.gff3?$/.test(n) ? "GFF3" : /\.txt$/.test(n) ? "text" : "FASTA"; }
+function renderSlots(){
+  const el = $("#slots");
+  if (!slots.some(s => s.id === refId)) refId = slots.length ? slots[0].id : null;
+  el.innerHTML = slots.map((s, i) => `
+    <div class="slot${s.id === refId ? " isref" : ""}" data-id="${s.id}">
+      <div class="slot-top"><span class="num">${i+1}</span>
+        <input type="text" class="lab" placeholder="Name (optional; read from the file)" value="${esc(s.label)}" aria-label="Genome ${i+1} name">
+        <button class="icon up" title="Move up" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon dn" title="Move down" ${i === slots.length-1 ? "disabled" : ""}>↓</button><button class="icon rm" title="Remove">✕</button></div>
+      <label class="drop"><input type="file" multiple hidden><b>Drop files here</b> or click to choose<br>FASTA · GenBank · GFF3</label>
+      ${s.files.length ? `<ul class="files">${s.files.map((f, j) => `<li><span class="n" title="${esc(f.name)}">${esc(f.name)}</span><span class="k">${kindOf(f.name)} · ${kb(f.size).replace(" bp"," B").replace("kb","KB").replace("Mb","MB")}</span><button data-j="${j}" title="Remove file">✕</button></li>`).join("")}</ul>` : ""}
+      <label class="refpick"><input type="radio" name="refpick" ${s.id === refId ? "checked" : ""}> Reference genome</label>
+    </div>`).join("");
+  $("#addSlot").disabled = slots.length >= MAXG;
+  el.querySelectorAll(".slot").forEach(card => {
+    const s = slots.find(x => x.id === +card.dataset.id), i = slots.indexOf(s);
+    card.querySelector(".lab").oninput = e => s.label = e.target.value;
+    card.querySelector(".up").onclick = () => { [slots[i-1], slots[i]] = [slots[i], slots[i-1]]; renderSlots(); };
+    card.querySelector(".dn").onclick = () => { [slots[i+1], slots[i]] = [slots[i], slots[i+1]]; renderSlots(); };
+    card.querySelector(".rm").onclick = () => { slots.splice(i, 1); if (!slots.length) addSlot(); renderSlots(); };
+    card.querySelector(".refpick input").onchange = () => { refId = s.id; renderSlots(); };
+    const inp = card.querySelector("input[type=file]"), drop = card.querySelector(".drop");
+    inp.onchange = () => { addFiles(s, inp.files); };
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+    drop.ondragleave = () => drop.classList.remove("over");
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addFiles(s, e.dataTransfer.files); };
+    card.querySelectorAll(".files button").forEach(b => b.onclick = () => { s.files.splice(+b.dataset.j, 1); renderSlots(); });
+  });
+}
+function addFiles(s, list){
+  const bad = [];
+  for (const f of list){ if (FILE_RE.test(f.name) || !/\.\w{1,6}$/.test(f.name)) s.files.push(f); else bad.push(f.name); }
+  if (bad.length) toast("Skipped (not FASTA/GenBank/GFF3): " + bad.join(", "));
+  renderSlots();
+}
+$("#addSlot").onclick = addSlot;
+$("#clearAll").onclick = () => { slots = []; refId = null; addSlot(); addSlot(); };
+addSlot(); addSlot();
+
+async function readText(f){
+  if (/\.gz$/i.test(f.name)){
+    if (typeof DecompressionStream === "undefined") throw new Error(`${f.name}: this browser cannot unzip .gz files; please decompress it first.`);
+    return await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+  return await f.text();
+}
+function getOpts(){
+  const n = (id, d) => { const v = parseFloat($("#o_"+id).value); return isFinite(v) ? v : d; };
+  return {minId: n("minId",30), minCov: n("minCov",50), k: +$("#o_k").value, maxSkip: n("maxSkip",8), maxGapKb: n("maxGapKb",20),
+          minGenes: n("minGenes",3), minOrf: n("minOrf",300), rotate: $("#o_rotate").checked};
+}
+
+// ================================================================ running the engine
+let worker = null, running = false, t0 = 0;
+function setRunning(on){
+  running = on; $("#run").disabled = on; $("#loadExample").disabled = on;
+  $("#prog").classList.toggle("on", on); $("#cancel").style.display = on ? "" : "none";
+  if (!on && worker){ worker.terminate(); worker = null; }
+}
+function progress(pct, msg){ $("#pfill").style.width = Math.max(2, Math.min(100, pct)) + "%"; $("#pmsg").textContent = `${msg} · ${Math.round((Date.now()-t0)/1000)} s`; }
+function onMsg(m){
+  if (m.type === "progress") progress(m.pct, m.msg);
+  else if (m.type === "error"){ setRunning(false); $("#err").textContent = m.msg; }
+  else if (m.type === "done"){ progress(100, "Done"); setRunning(false); if (!m.result.example) m.result.when = new Date().toLocaleString(); showResult(m.result, true); }
+}
+function runMsg(msg){
+  $("#err").textContent = ""; t0 = Date.now(); setRunning(true); progress(1, "Starting");
+  let started = false;
+  const fallback = () => {          // no Web Worker available: run on the page (the page may freeze until done)
+    if (worker){ worker.terminate(); worker = null; }
+    progress(5, "Running on the page (this tab may be unresponsive until it finishes)");
+    setTimeout(() => { try { if (!window.SyntenyEngine) (new Function(ENGINE_SRC))(); window.SyntenyEngine.handle(msg, onMsg); } catch (e){ onMsg({type:"error", msg: String(e.message || e)}); } }, 60);
+  };
+  try {
+    worker = new Worker(URL.createObjectURL(new Blob([ENGINE_SRC], {type:"text/javascript"})));
+    worker.onmessage = ev => { started = true; onMsg(ev.data); };
+    worker.onerror = ev => { ev.preventDefault && ev.preventDefault(); if (!started) fallback(); else onMsg({type:"error", msg: "The analysis stopped: " + (ev.message || "worker error") + ". Very large inputs can exhaust browser memory; try fewer or smaller genomes."}); };
+    worker.postMessage(msg);
+  } catch (e){ fallback(); }
+}
+$("#cancel").onclick = () => { setRunning(false); $("#pmsg").textContent = ""; toast("Cancelled"); };
+$("#loadExample").onclick = () => runMsg({cmd:"example", opts:getOpts()});
+$("#run").onclick = async () => {
+  $("#err").textContent = "";
+  const used = slots.filter(s => s.files.length);
+  if (used.length < 2){ $("#err").textContent = "Add files for at least two genomes."; return; }
+  const ref = used.findIndex(s => s.id === refId);
+  if (ref < 0){ $("#err").textContent = "Pick a reference genome that has files."; return; }
+  const genomes = [];
+  try {
+    for (const s of used){
+      const files = [];
+      for (const f of s.files) files.push({name: f.name.replace(/\.gz$/i, ""), text: await readText(f)});
+      const base = s.files[0].name.replace(/\.gz$/i, "").replace(/\.[^.]+$/, "");
+      genomes.push({label: s.label.trim(), fallback: base, files});
+    }
+  } catch (e){ $("#err").textContent = e.message || String(e); return; }
+  runMsg({cmd:"run", genomes, order: genomes.map((g, i) => i), ref, opts:getOpts()});
+};
+
+// ================================================================ viewer state
+let D = null, ORDER = [], REF = null, G = {}, ADJ = [], VS = {}, OTHERS = [], maxLen = 1, REF_ONLY = "";
+const TYPE = {C:"CDS",R:"rRNA",T:"tRNA",N:"ncRNA/tmRNA",P:"pseudogene"};
+const GCOL = {Cf:"#3182bd",Cr:"#e6550d",R:"#756bb1",T:"#31a354",N:"#f2a33a",P:"#9e9e9e"};
+const GENE_MODE = 300000, GAP = 175, TOP = 62;
+const cv = $("#c"), box = $("#cv"), ctx = cv.getContext("2d");
+const S = {span:1, center:{}, locked:true, mark:"none", sel:null, hit:[], scatter:false};
+
+function turbo(x){
+  x = Math.min(1, Math.max(0, x));
+  const r = 0.13572138 + x*(4.61539260 + x*(-42.66032258 + x*(132.13108234 + x*(-152.94239396 + x*59.28637943))));
+  const g = 0.09140261 + x*(2.19418839 + x*(4.84296658 + x*(-14.18503333 + x*(4.27729857 + x*2.82956604))));
+  const b = 0.10667330 + x*(12.64194608 + x*(-60.58204836 + x*(110.36276771 + x*(-89.90310912 + x*27.34824973))));
+  const h = v => Math.round(255*Math.min(1, Math.max(0, v))).toString(16).padStart(2, "0");
+  return "#" + h(r) + h(g) + h(b);
+}
+const idx = k => ORDER.indexOf(k);
+function bsearchBy(arr, x, f){ let lo = 0, hi = arr.length; while (lo < hi){ const m = (lo+hi) >> 1; if (f(arr[m]) < x) lo = m+1; else hi = m; } return lo; }
+function mapAdj(p, pos, fromUpper){
+  const arr = fromUpper ? p.wu : p.wl; if (!arr.length) return pos;
+  const lo = fromUpper ? 0 : 2, hi = lo + 1, olo = fromUpper ? 2 : 0, ohi = olo + 1;
+  const i0 = bsearchBy(arr, pos, h => h[lo]);
+  let best = null, bd = Infinity;
+  for (let i = Math.max(0, i0-40); i < Math.min(arr.length, i0+3); i++){
+    const h = arr[i], d = pos < h[lo] ? h[lo]-pos : pos > h[hi] ? pos-h[hi] : 0;
+    if (d < bd){ bd = d; best = h; }
+  }
+  const c = Math.min(best[hi], Math.max(best[lo], pos)), f = (c-best[lo])/Math.max(1, best[hi]-best[lo]);
+  const q = best[4] === 1 ? best[olo] + f*(best[ohi]-best[olo]) : best[ohi] - f*(best[ohi]-best[olo]);
+  return q + (pos - c)*(best[4] === 1 ? 1 : -1);
+}
+function walk(from, to, pos){
+  let i = idx(from); const j = idx(to);
+  while (i !== j){ if (j > i){ pos = mapAdj(ADJ[i], pos, true); i++; } else { pos = mapAdj(ADJ[i-1], pos, false); i--; } }
+  return pos;
+}
+function prepare(res){
+  D = res; ORDER = D.order; REF = D.ref; G = D.genomes; VS = D.vs; OTHERS = ORDER.filter(k => k !== REF);
+  REF_ONLY = D.refOnly;
+  maxLen = Math.max(...ORDER.map(k => G[k].len));
+  const ir = idx(REF);
+  ADJ = D.adj.map(p => {
+    const A = G[p.a].genes, B = G[p.b].genes;
+    const hits = p.anchors.map(([a, b, idy, blk]) => { const ga = A[a], gb = B[b]; return [ga[0], ga[1], gb[0], gb[1], blk >= 0 ? p.blocks[blk][4] : ga[2]*gb[2], idy, blk, "#888", a, b]; });
+    hits.sort((x, y) => x[0]-y[0]);
+    const chained = hits.filter(h => h[6] >= 0), use = chained.length ? chained : hits;
+    return {a:p.a, b:p.b, hits, blocks:p.blocks, wu: use.slice().sort((x, y) => x[0]-y[0]), wl: use.slice().sort((x, y) => x[2]-y[2]),
+            far: Math.abs(idx(p.b)-ir) > Math.abs(idx(p.a)-ir) ? "b" : "a"};
+  });
+  const RL = G[REF].len;
+  for (const p of ADJ) for (const h of p.hits){
+    const pos = p.a === REF ? (h[0]+h[1])/2 : p.b === REF ? (h[2]+h[3])/2 : walk(p.a, REF, (h[0]+h[1])/2);
+    h[7] = turbo((((pos % RL) + RL) % RL)/RL);
+  }
+  S.span = maxLen*1.02; S.center = Object.fromEntries(ORDER.map(k => [k, 0])); S.sel = null; S.mark = "none"; S.locked = true;
+  $("#lock").checked = true;
+}
+const overview = () => S.span >= maxLen*0.95;
+function geom(w){
+  const labelW = w < 700 ? 96 : 200, plotW = w - labelW - 14, ys = {};
+  ORDER.forEach((k, i) => ys[k] = TOP + i*GAP);
+  return {labelW, plotW, ys, h: TOP + (ORDER.length-1)*GAP + 70, bpp: S.span/plotW};
+}
+function viewStart(k){
+  if (overview()) return -maxLen*0.01;
+  const c = S.locked ? walk(REF, k, S.center[REF]) : S.center[k];
+  return c - S.span/2;
+}
+function niceStep(span, n){ const raw = span/n, p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1,2,5,10]) if (m*p >= raw) return m*p; return 10*p; }
+function tickLabel(v, step){ if (step >= 1e6) return (v/1e6)+" Mb"; if (step >= 1e5) return (v/1e6).toFixed(1)+" Mb"; if (step >= 1e3) return (v/1e3)+" kb"; return fmt(v); }
+function geneColor(g){ return g[3] === "C" ? (g[2] === 1 ? GCOL.Cf : GCOL.Cr) : (GCOL[g[3]] || "#888"); }
+function isMarked(k, i){
+  if (S.mark === "none") return false;
+  const g = G[k].genes[i]; if (g[3] !== "C") return false;
+  if (S.mark === "only") return k === REF && D.cats[i] === REF_ONLY;
+  const X = S.mark;
+  if (k === REF) return VS[X].pRef[i] === -2;
+  if (k === X) return VS[X].pX[i] === -2;
+  return false;
+}
+function partners(k, i){          // [label, gene|null, index, identity, key, syntenic]
+  if (k === REF) return OTHERS.map(X => { const j = VS[X].pRef[i]; return [G[X].label, j >= 0 ? G[X].genes[j] : null, j, VS[X].iRef[i], X, VS[X].sRef[i]]; });
+  const j = VS[k].pX[i]; return [[G[REF].label, j >= 0 ? G[REF].genes[j] : null, j, VS[k].iX[i], REF, VS[k].sX[i]]];
+}
+
+// label words: italicise "Genus species" (and Ca.) when the name looks like a binomial
+function labelParts(name){
+  const w = String(name).split(/\s+/).filter(Boolean), out = []; let i = 0;
+  if (w[0] === "Candidatus" || w[0] === "Ca."){ out.push(["Ca.", true]); i = 1; }
+  const binom = w[i] && /^[A-Z][a-z]+$/.test(w[i]) && w[i+1] && (/^[a-z][a-z-]+$/.test(w[i+1]) || w[i+1] === "sp.");
+  w.slice(i).forEach((x, j) => out.push([x, !!binom && (j === 0 || (j === 1 && x !== "sp."))]));
+  return out;
+}
+function fontFor(it, size, weight){ return `${it ? "italic " : ""}${weight || 600} ${size}px ${FONT}`; }
+function wrapParts(c, parts, maxW, size, maxLines){
+  const lines = [[]]; let w = 0; const sp = (c.font = fontFor(false, size), c.measureText(" ").width);
+  for (const p of parts){
+    c.font = fontFor(p[1], size); const pw = c.measureText(p[0]).width;
+    if (lines[lines.length-1].length && w + sp + pw > maxW){ if (lines.length === maxLines){ lines[lines.length-1].push(["…", false]); return lines; } lines.push([]); w = 0; }
+    w += (lines[lines.length-1].length ? sp : 0) + pw; lines[lines.length-1].push(p);
+  }
+  return lines;
+}
+function drawParts(c, line, xR, y, size){
+  c.font = fontFor(false, size); const sp = c.measureText(" ").width;
+  const ws = line.map(p => { c.font = fontFor(p[1], size); return c.measureText(p[0]).width; });
+  let x = xR - ws.reduce((a, b) => a+b, 0) - sp*(line.length-1);
+  c.textAlign = "left";
+  line.forEach((p, i) => { c.font = fontFor(p[1], size); c.fillText(p[0], x, y); x += ws[i] + sp; });
+}
+const HATCH = {hatch:true};
+let hatchCache = null;
+function hatchPattern(c){
+  if (c.isSvg) return HATCH;
+  if (hatchCache && hatchCache.ctx === c) return hatchCache.p;
+  const p = document.createElement("canvas"); p.width = p.height = 6; const x = p.getContext("2d");
+  x.strokeStyle = "rgba(0,0,0,.55)"; x.lineWidth = 1; x.beginPath(); x.moveTo(0,6); x.lineTo(6,0); x.moveTo(-1,1); x.lineTo(1,-1); x.moveTo(5,7); x.lineTo(7,5); x.stroke();
+  hatchCache = {ctx:c, p:c.createPattern(p, "repeat")}; return hatchCache.p;
+}
+
+// ================================================================ drawing
+function draw(c, w, scale, forExport){
+  const g = geom(w), {labelW, plotW, ys, bpp} = g;
+  c.canvas.width = Math.round(w*scale); c.canvas.height = Math.round(g.h*scale);
+  if (!forExport) c.canvas.style.height = g.h + "px";
+  c.setTransform(scale, 0, 0, scale, 0, 0);
+  const bg = forExport ? "#ffffff" : css("--canvas"), ink = forExport ? "#1d1f23" : css("--track"), tick = forExport ? "#6b7079" : css("--tick");
+  const markC = forExport ? "#d62728" : css("--mark");
+  c.fillStyle = bg; c.fillRect(0, 0, w, g.h);
+  const vs = {}; for (const k of ORDER) vs[k] = viewStart(k);
+  const X = (k, p) => labelW + (p - vs[k])/bpp;
+  const geneMode = S.span <= GENE_MODE;
+  if (!forExport) S.hit = [];
+  const selSet = new Set();
+  if (S.sel){ selSet.add(S.sel.key + ":" + S.sel.i); for (const pr of partners(S.sel.key, S.sel.i)) if (pr[2] >= 0) selSet.add(pr[4] + ":" + pr[2]); }
+  const tickLabels = [];
+  c.save(); c.beginPath(); c.rect(labelW-2, 0, plotW+16, g.h); c.clip();
+
+  for (const p of ADJ){                       // ribbons: one per gene pair, coloured by position on the reference
+    const yU = ys[p.a] + 19, yL = ys[p.b] - 19;
+    for (const h of p.hits){
+      const chained = h[6] >= 0;
+      if (!chained && !S.scatter && !geneMode) continue;
+      let u0 = X(p.a, h[0]), u1 = X(p.a, h[1]+1), l0 = X(p.b, h[2]), l1 = X(p.b, h[3]+1);
+      if (Math.max(u0,u1) < labelW && Math.max(l0,l1) < labelW) continue;
+      if (Math.min(u0,u1) > w && Math.min(l0,l1) > w) continue;
+      if (h[4] === -1) [l0, l1] = [l1, l0];
+      c.globalAlpha = chained ? (geneMode ? 0.45 : 0.32) : 0.14;
+      c.fillStyle = chained ? h[7] : "#8a8f98";
+      c.beginPath(); c.moveTo(u0,yU); c.lineTo(u1,yU); c.lineTo(l1,yL); c.lineTo(l0,yL); c.closePath(); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  for (const k of ORDER){
+    const y = ys[k], L = G[k].len, ctg = G[k].contigs;
+    c.strokeStyle = ink; c.lineWidth = 1.2;
+    for (const [s, e] of ctg){ const a = Math.max(labelW, X(k, s)), b = Math.min(w, X(k, e+1)); if (b > a){ c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.stroke(); } }
+    if (ctg.length > 1){ c.lineWidth = 1; for (const [s] of ctg.slice(1)){ const x = X(k, s - 50); if (x > labelW && x < w){ c.beginPath(); c.moveTo(x, y-6); c.lineTo(x, y+6); c.stroke(); } } }
+    const step = niceStep(S.span, Math.max(3, plotW/120)), t0 = Math.max(0, Math.ceil(vs[k]/step)*step), t1 = Math.min(L, vs[k] + S.span);
+    c.strokeStyle = tick; c.lineWidth = 1;
+    for (let t = t0; t <= t1; t += step){ const tx = X(k,t); c.beginPath(); c.moveTo(tx,y-4); c.lineTo(tx,y+4); c.stroke(); tickLabels.push([tickLabel(t,step), tx, y+33]); }
+
+    if (!geneMode){
+      const i = idx(k), rows = [];
+      if (i > 0) rows.push([ADJ[i-1], "b", y-17]);
+      if (i < ORDER.length-1) rows.push([ADJ[i], "a", y+3]);
+      for (const [p, side, yb] of rows){
+        for (const h of p.hits){
+          if (h[6] < 0) continue;
+          const s = side === "a" ? h[0] : h[2], e = side === "a" ? h[1] : h[3];
+          const x0 = X(k,s), x1 = X(k,e+1); if (x1 < labelW || x0 > w) continue;
+          c.fillStyle = h[7]; c.fillRect(x0, yb, Math.max(1, x1-x0), 14);
+        }
+        for (const b of p.blocks){
+          const s = side === "a" ? b[0] : b[2], e = side === "a" ? b[1] : b[3];
+          const x0 = X(k,s), x1 = X(k,e+1); if (x1 < labelW || x0 > w) continue;
+          if (b[4] === -1 && p.far === side){ c.fillStyle = hatchPattern(c); c.fillRect(x0, yb, Math.max(1,x1-x0), 14); }
+          c.strokeStyle = "rgba(0,0,0,.5)"; c.lineWidth = .6; c.strokeRect(x0, yb, Math.max(1,x1-x0), 14);
+          if (!forExport) S.hit.push({type:"block", key:k, p, b, side, x0, x1:Math.max(x0+2,x1), y0:yb, y1:yb+14});
+        }
+      }
+    } else {
+      const genes = G[k].genes, i0 = Math.max(0, bsearchBy(genes, vs[k], x => x[0]) - 30), end = vs[k] + S.span;
+      c.font = `500 10px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
+      for (let i = i0; i < genes.length && genes[i][0] <= end; i++){
+        const ge = genes[i], gx0 = X(k,ge[0]), gx1 = X(k,ge[1]+1); if (gx1 < labelW) continue;
+        const yb = ge[2] === 1 ? y-17 : y+3, gw = Math.max(1.5, gx1-gx0), head = Math.min(7, gw*0.45);
+        c.fillStyle = geneColor(ge); c.beginPath();
+        if (ge[2] === 1){ c.moveTo(gx0,yb); c.lineTo(gx0+gw-head,yb); c.lineTo(gx0+gw,yb+7); c.lineTo(gx0+gw-head,yb+14); c.lineTo(gx0,yb+14); }
+        else { c.moveTo(gx0+gw,yb); c.lineTo(gx0+head,yb); c.lineTo(gx0,yb+7); c.lineTo(gx0+head,yb+14); c.lineTo(gx0+gw,yb+14); }
+        c.closePath(); c.fill();
+        if (selSet.has(k+":"+i)){ c.lineWidth = 2.4; c.strokeStyle = ink; c.stroke(); }
+        else if (isMarked(k,i)){ c.lineWidth = 2; c.strokeStyle = markC; c.stroke(); }
+        const lab = ge[5] || "";
+        if (lab && gw > c.measureText(lab).width + 12){ c.fillStyle = "#fff"; c.fillText(lab, gx0+gw/2, yb+7.5); }
+        if (!forExport) S.hit.push({type:"gene", key:k, i, x0:gx0, x1:gx0+gw, y0:yb, y1:yb+14});
+      }
+      c.textBaseline = "alphabetic";
+    }
+  }
+  c.restore();
+
+  c.fillStyle = tick; c.font = `400 11px ${FONT}`; c.textAlign = "center";
+  for (const [t, tx, ty] of tickLabels) if (tx >= labelW - 4 && tx <= w - 4) c.fillText(t, Math.max(tx, labelW + 10), ty);
+  for (const k of ORDER){
+    const y = ys[k], small = w < 700, R = labelW - 12, size = small ? 11.5 : 13;
+    c.fillStyle = ink;
+    const lines = wrapParts(c, labelParts(G[k].label), R - 6, size, small ? 1 : 2);
+    if (lines.length === 1) drawParts(c, lines[0], R, y - 4, size);
+    else { drawParts(c, lines[0], R, y - 12, size); drawParts(c, lines[1], R, y + 4, size); }
+    c.font = `400 11.5px ${FONT}`; c.fillStyle = tick; c.textAlign = "right";
+    c.fillText(kb(G[k].len) + (G[k].contigs.length > 1 ? (small ? ` · ${G[k].contigs.length} ctg` : ` · ${G[k].contigs.length} contigs`) : "") + (k === REF ? (small ? " · ref" : " · reference") : ""), R, lines.length === 1 ? y + 12 : y + 20);
+  }
+  if (forExport){ c.font = `400 10.5px ${FONT}`; c.fillStyle = tick; c.textAlign = "right";
+    c.fillText(overview() ? "Whole genomes" : `${G[REF].label}: ${fmt(Math.max(0, vs[REF]))}–${fmt(vs[REF] + S.span)} bp`, w-8, g.h-8); }
+}
+function render(){
+  if (!D) return;
+  draw(ctx, box.clientWidth, window.devicePixelRatio || 1, false);
+  const rb = $("#region");
+  if (document.activeElement !== rb){
+    if (overview()) rb.value = "";
+    else { const s0 = Math.max(0, viewStart(REF)), s1 = Math.min(G[REF].len, viewStart(REF) + S.span); rb.value = (s0/1e6).toFixed(3)+"-"+(s1/1e6).toFixed(3)+" Mb"; }
+  }
+}
+
+// ================================================================ navigation
+function clampSpan(){ S.span = Math.max(2000, Math.min(maxLen*1.02, S.span)); if (S.span >= maxLen*0.95) S.span = maxLen*1.02; }
+function syncAll(){ for (const k of ORDER) if (k !== REF) S.center[k] = walk(REF, k, S.center[REF]); }
+function setView(k, center, span){
+  if (span) S.span = span; clampSpan();
+  if (k === REF || !S.locked) S.center[k] = center; else S.center[REF] = walk(k, REF, center);
+  if (S.locked) syncAll();
+  render();
+}
+function zoomAt(f, k, mx){
+  const g = geom(box.clientWidth), p = viewStart(k) + (mx - g.labelW)*g.bpp;
+  if (overview()) for (const kk of ORDER) S.center[kk] = viewStart(kk) + S.span/2;
+  S.span *= f; clampSpan();
+  if (overview()){ render(); return; }
+  const c = p - (mx - g.labelW)*(S.span/g.plotW) + S.span/2;
+  if (k === REF || !S.locked) S.center[k] = c; else S.center[REF] = walk(k, REF, c);
+  if (S.locked) syncAll();
+  render();
+}
+function trackAt(y){ const ys = geom(box.clientWidth).ys; let best = REF, bd = 1e9; for (const k of ORDER){ const d = Math.abs(ys[k]-y); if (d < bd){ bd = d; best = k; } } return best; }
+cv.addEventListener("wheel", e => { if (!D) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY > 0 ? 1.25 : 0.8, trackAt(e.clientY-r.top), e.clientX-r.left); }, {passive:false});
+let drag = null;
+cv.addEventListener("pointerdown", e => { if (!D) return; const r = cv.getBoundingClientRect(); drag = {x:e.clientX, key:trackAt(e.clientY-r.top), moved:false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!D) return;
+  const r = cv.getBoundingClientRect();
+  if (drag){
+    const dx = e.clientX - drag.x; if (Math.abs(dx) > 2) drag.moved = true;
+    if (drag.moved && !overview()){
+      cv.classList.add("drag"); const bpp = geom(box.clientWidth).bpp;
+      if (S.locked){ const c = walk(REF, drag.key, S.center[REF]) - dx*bpp; S.center[REF] = walk(drag.key, REF, c); syncAll(); }
+      else S.center[drag.key] -= dx*bpp;
+      drag.x = e.clientX; render();
+    }
+    return;
+  }
+  hover(e.clientX - r.left, e.clientY - r.top, e.clientX, e.clientY);
+});
+cv.addEventListener("pointerup", e => { cv.classList.remove("drag"); if (drag && !drag.moved){ const r = cv.getBoundingClientRect(); click(e.clientX-r.left, e.clientY-r.top); } drag = null; });
+cv.addEventListener("pointerleave", () => tip.style.display = "none");
+cv.addEventListener("keydown", e => {
+  if (!D) return;
+  const g = geom(box.clientWidth), mid = g.labelW + g.plotW/2;
+  if (e.key === "+" || e.key === "=") zoomAt(0.7, REF, mid);
+  if (e.key === "-") zoomAt(1.4, REF, mid);
+  if (e.key === "ArrowLeft" && !overview()){ S.center[REF] -= S.span*0.15; syncAll(); render(); }
+  if (e.key === "ArrowRight" && !overview()){ S.center[REF] += S.span*0.15; syncAll(); render(); }
+});
+window.addEventListener("resize", render);
+if (window.matchMedia) { const mq = window.matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener && mq.addEventListener("change", render); }
+
+// ================================================================ hover / click / details
+const tip = $("#tip");
+function hitAt(x, y){ for (let i = S.hit.length-1; i >= 0; i--){ const h = S.hit[i]; if (x >= h.x0-1 && x <= h.x1+1 && y >= h.y0-1 && y <= h.y1+1) return h; } return null; }
+function partnerText(pr){ const [, pg, j, idy, , syn] = pr; return pg ? `${esc(pg[5] || pg[4])} · ${idy}% aa id${syn ? "" : " · moved"}` : "<i>no counterpart</i>"; }
+function hover(x, y, cx, cy){
+  const h = hitAt(x, y); if (!h){ tip.style.display = "none"; return; }
+  let html;
+  if (h.type === "gene"){
+    const g = G[h.key].genes[h.i];
+    html = `<b>${esc(g[5] || g[4])}</b> <span class="badge">${esc(G[h.key].label)}</span><br>${esc(g[6] || "hypothetical protein")}<br>${TYPE[g[3]]} · ${fmt(g[0])}–${fmt(g[1])} (${g[2]===1?"+":"−"}) · ${fmt(g[1]-g[0]+1)} bp` +
+      (g[3] === "C" ? "<br>" + partners(h.key, h.i).map(pr => `${esc(pr[0])}: ${partnerText(pr)}`).join("<br>") : "");
+  } else {
+    const b = h.b, p = h.p;
+    html = `<b>Collinear block</b><br>${esc(G[p.a].label)}: ${fmt(b[0])}–${fmt(b[1])}<br>${esc(G[p.b].label)}: ${fmt(b[2])}–${fmt(b[3])}${b[4]===-1?" <b>(inverted)</b>":""}<br>${b[5]} gene pairs · ${b[6]}% mean aa identity<br><i>click to zoom in</i>`;
+  }
+  tip.innerHTML = html; tip.style.display = "block";
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - tw - 8, cx + 14) + "px";
+  tip.style.top = (cy + th + 20 > window.innerHeight ? cy - th - 12 : cy + 14) + "px";
+}
+function click(x, y){
+  const h = hitAt(x, y);
+  if (!h){ if (overview()) zoomAt(0.06, trackAt(y), x); return; }
+  if (h.type === "block"){ const b = h.b, s = h.side === "a" ? b[0] : b[2], e = h.side === "a" ? b[1] : b[3]; setView(h.key, (s+e)/2, Math.max(30000, (e-s)*1.3)); return; }
+  select(h.key, h.i, false);
+}
+function select(k, i, move){
+  S.sel = {key:k, i}; showDetails(k, i);
+  if (move){
+    const g = G[k].genes[i];
+    if (k !== REF && VS[k] && VS[k].pX[i] === -2 && S.locked){ S.locked = false; $("#lock").checked = false; }
+    setView(k, (g[0]+g[1])/2, Math.max(8000, Math.min(S.span, 40000)));
+  } else render();
+}
+function showDetails(k, i){
+  const g = G[k].genes[i], el = $("#details");
+  let rows = `<div>Genome</div><div>${esc(G[k].label)}</div><div>Locus tag</div><div>${esc(g[4])}</div><div>Gene</div><div>${esc(g[5] || "–")}</div>` +
+    `<div>Product</div><div>${esc(g[6] || "hypothetical protein")}</div><div>Type</div><div>${TYPE[g[3]]}</div>` +
+    `<div>Position</div><div>${fmt(g[0])}–${fmt(g[1])} (${g[2]===1?"+":"−"} strand)</div><div>Length</div><div>${fmt(g[1]-g[0]+1)} bp${g[3]==="C" ? " · "+fmt(Math.floor((g[1]-g[0]+1)/3)-1)+" aa" : ""}</div>`;
+  if (k === REF) rows += `<div>Category</div><div>${esc(D.cats[i])}</div>`;
+  if (g[3] === "C") for (const [n, pg, j, idy, pk, syn] of partners(k, i))
+    rows += `<div>${esc(n)}</div><div>` + (pg ? `<span class="link" data-k="${pk}" data-i="${j}">${esc(pg[4])}${pg[5] ? " ("+esc(pg[5])+")" : ""}</span><br><span style="color:var(--muted)">${esc(pg[6] || "hypothetical protein")} · ${idy}% aa identity · ${syn ? "syntenic" : "outside collinear blocks (moved)"}</span>` : "<b>no reciprocal best hit</b>") + `</div>`;
+  else rows += `<div>Partners</div><div class="empty">Only protein-coding genes are compared.</div>`;
+  el.innerHTML = `<h2>Gene details</h2><div class="kv">${rows}</div>`;
+  el.querySelectorAll(".link").forEach(a => a.onclick = () => select(a.dataset.k, +a.dataset.i, true));
+}
+
+// ================================================================ controls
+$("#zin").onclick = () => { const g = geom(box.clientWidth); zoomAt(0.6, REF, g.labelW + g.plotW/2); };
+$("#zout").onclick = () => { const g = geom(box.clientWidth); zoomAt(1.6, REF, g.labelW + g.plotW/2); };
+$("#reset").onclick = () => { S.span = maxLen*1.02; render(); };
+$("#lock").onchange = e => { S.locked = e.target.checked; if (S.locked) syncAll(); render(); };
+$("#scatter").onchange = e => { S.scatter = e.target.checked; render(); };
+const markSel = $("#mark");
+markSel.onchange = e => { S.mark = e.target.value; render(); };
+$("#region").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !D) return;
+  const s = e.target.value.toLowerCase().replace(/,/g, ""), m = s.match(/([\d.]+)\s*-\s*([\d.]+)\s*(mb|kb|bp)?/); if (!m) return;
+  const u = m[3] === "mb" ? 1e6 : m[3] === "kb" ? 1e3 : (parseFloat(m[2]) < 20 ? 1e6 : 1), a = parseFloat(m[1])*u, b = parseFloat(m[2])*u;
+  if (b > a) setView(REF, (a+b)/2, b-a);
+});
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#tab-search").style.display = b.dataset.t === "search" ? "" : "none";
+  $("#tab-regions").style.display = b.dataset.t === "regions" ? "" : "none";
+});
+const q = $("#q"), hitsEl = $("#hits");
+q.addEventListener("input", () => {
+  if (!D) return;
+  const s = q.value.trim().toLowerCase(); if (s.length < 2){ hitsEl.innerHTML = ""; return; }
+  const out = [];
+  for (const k of ORDER) G[k].genes.forEach((g, i) => { if (out.length < 150 && (g[4]+" "+g[5]+" "+g[6]).toLowerCase().includes(s)) out.push([k,i,g]); });
+  hitsEl.innerHTML = out.length ? out.map(([k,i,g]) => `<div class="row" data-k="${k}" data-i="${i}"><span class="badge">${esc(G[k].label)}</span><span class="t">${esc(g[5] || g[4])} <span style="font-weight:400;color:var(--muted)">${fmt(g[0])}</span></span><span class="p">${esc(g[6] || "hypothetical protein")}</span></div>`).join("") + (out.length >= 150 ? `<p class="empty">Showing the first 150 matches.</p>` : "") : `<p class="empty">No matching genes.</p>`;
+  hitsEl.querySelectorAll(".row").forEach(r => r.onclick = () => select(r.dataset.k, +r.dataset.i, true));
+});
+const regset = $("#regset"), regs = $("#regs");
+function regionLabel(key){ const r = D.regionSets.find(x => x[0] === key); return r ? r[1] : key; }
+function showRegions(){
+  if (!D || !D.regionSets.length){ regs.innerHTML = `<p class="empty">No regions.</p>`; return; }
+  const [key, , gk] = D.regionSets.find(r => r[0] === regset.value) || D.regionSets[0], list = D.regions[key];
+  regs.innerHTML = list.length ? list.map((r, n) => {
+    const prods = r.g.map(i => G[gk].genes[i][6] || "hypothetical protein"), named = prods.filter(p => !/hypothetical/i.test(p));
+    return `<div class="row" data-n="${n}"><span class="badge">${n+1}</span><span class="t">${fmt(r.s)}–${fmt(r.e)} · ${kb(r.e-r.s+1)} · ${r.g.length} genes</span><span class="p">${esc((named.length ? named : prods).slice(0,4).join("; "))}${prods.length > 4 ? " …" : ""}</span></div>`;
+  }).join("") : `<p class="empty">No regions.</p>`;
+  regs.querySelectorAll(".row").forEach(row => row.onclick = () => {
+    const r = list[+row.dataset.n];
+    if (gk !== REF && S.locked){ S.locked = false; $("#lock").checked = false; S.center[REF] = walk(gk, REF, (r.s+r.e)/2); syncAll(); }
+    S.mark = key === "ref_only" ? "only" : key.startsWith("ref_not_") ? key.slice(8) : gk;
+    markSel.value = S.mark;
+    setView(gk, (r.s+r.e)/2, Math.max(20000, (r.e-r.s)*2.2));
+  });
+}
+regset.onchange = showRegions;
+
+// ================================================================ result page
+function showResult(res, scroll){
+  prepare(res);
+  $("#results").style.display = "block";
+  $("#exampleBanner").style.display = D.example ? "" : "none";
+  $("#resTitle").textContent = D.example ? "Synteny · simulated example" : "Synteny · " + ORDER.length + " genomes";
+  $("#resMeta").textContent = `Reference: ${G[REF].label} · computed in ${D.seconds < 60 ? D.seconds.toFixed(1) + " s" : (D.seconds/60).toFixed(1) + " min"}` + (D.when ? ` · ${D.when}` : "");
+  const pcard = X => { const s = VS[X].stats; return `<div class="card"><h3 title="${esc(G[REF].label)} vs ${esc(G[X].label)}">${esc(G[REF].label)} vs ${esc(G[X].label)}</h3><div class="big">${s.refCov.toFixed(1)}%</div><div class="small">of the reference in collinear blocks (${s.xCov.toFixed(1)}% of ${esc(G[X].label)})<br>${s.blocks} blocks · ${s.inverted} inverted (${kb(s.invBp)})<br>${s.meanIdy.toFixed(1)}% mean aa identity · ${fmt(s.refWith)}/${fmt(s.refCds)} reference CDS with a partner</div></div>`; };
+  const gcard = k => { const g = G[k], nC = g.genes.filter(x => x[3] === "C").length; return `<div class="card"><h3 title="${esc(g.label)}">${esc(g.label)}${k === REF ? " · reference" : ""}</h3><div class="big">${kb(g.len)}</div><div class="small">${g.gc.toFixed(1)}% G+C · ${fmt(nC)} CDS${g.contigs.length > 1 ? ` · ${g.contigs.length} contigs` : ""}<br>genes from ${esc(g.genesFrom)}</div></div>`; };
+  const cats = Object.entries(D.catCounts).sort((x, y) => y[1]-x[1]), tot = cats.reduce((a, b) => a + b[1], 0) || 1;
+  const PAL = ["#4c78a8","#72b7b2","#eeca3b","#54a24b","#b279a2","#ff9da6","#9d755d","#bab0ac","#86bcb6","#d37295"];
+  let pi = 0; const colFor = c => c === REF_ONLY ? "#e45756" : PAL[(pi++) % PAL.length];
+  const cc = cats.map(([c, n]) => [c, n, colFor(c)]);
+  $("#cards").innerHTML = ORDER.map(gcard).join("") + OTHERS.map(pcard).join("") +
+    (OTHERS.length ? `<div class="card" style="grid-column:1/-1"><h3>Reference protein-coding genes by which genomes have a partner</h3><div class="catbar">${cc.map(([c, n, col]) => `<div style="width:${100*n/tot}%;background:${col}" title="${esc(c)}: ${n}"></div>`).join("")}</div><div class="catleg">${cc.map(([c, n, col]) => `<span style="--c:${col}">${esc(c)}: <b>${fmt(n)}</b> (${(100*n/tot).toFixed(1)}%)</span>`).join("")}</div></div>` : "");
+  $("#legend").innerHTML =
+    [["CDS, + strand",GCOL.Cf],["CDS, − strand",GCOL.Cr],["rRNA",GCOL.R],["tRNA",GCOL.T],["ncRNA/tmRNA",GCOL.N],["pseudogene",GCOL.P]].map(([t,cl]) => `<span style="--c:${cl}">${t}</span>`).join("") +
+    `<span style="--c:transparent;--b:2px solid var(--mark)">no counterpart (when marking is on)</span>` +
+    `<span style="--c:linear-gradient(90deg,#30123b,#28bceb,#a4fc3c,#fb8022,#7a0403)">colour = position on ${esc(G[REF].label)}</span>` +
+    `<span style="--c:repeating-linear-gradient(45deg,#666 0 1px,transparent 1px 4px);--b:1px solid #666">inverted block (hatched on the genome farther from the reference)</span>` +
+    `<span style="--c:#8a8f98">grey ribbon = homolog outside collinear blocks</span>` +
+    `<span style="--c:var(--soft)">genes appear below 300 kb; each track's upper box row pairs with the genome above, lower row with the genome below</span>`;
+  markSel.innerHTML = `<option value="none">No gene marking</option>` + OTHERS.map(X => `<option value="${X}">Mark genes without a partner: ${esc(G[REF].label)} vs ${esc(G[X].label)}</option>`).join("") + (OTHERS.length ? `<option value="only">Mark ${esc(REF_ONLY)} genes</option>` : "");
+  regset.innerHTML = D.regionSets.map(([k, lab]) => `<option value="${k}">${esc(lab)} (${D.regions[k].length})</option>`).join("");
+  $("#details").innerHTML = `<h2>Gene details</h2><p class="empty">Zoom in until genes appear (below about 300 kb), then click a gene.</p>`;
+  q.value = ""; hitsEl.innerHTML = "";
+  const notes = [...(D.rotLog || []), ...ORDER.flatMap(k => (G[k].notes || []).map(n => `${G[k].label}: ${n}`))];
+  $("#runNotes").innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join("");
+  $("#methods").value = methodsText();
+  showRegions(); render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  if (scroll) $("#results").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// ================================================================ exports
+function csvCell(v){ v = v == null ? "" : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
+function csv(rows){ return rows.map(r => r.map(csvCell).join(",")).join("\n") + "\n"; }
+const slug = s => String(s).replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "genome";
+function partnersCsv(){
+  const R = G[REF], head = ["ref_locus_tag","ref_gene","ref_product","ref_start","ref_end","ref_strand","category"];
+  for (const X of OTHERS){ const s = slug(G[X].label); head.push(`${s}_locus_tag`, `${s}_gene`, `${s}_product`, `${s}_aa_identity`, `${s}_syntenic`); }
+  const rows = [head];
+  R.genes.forEach((g, i) => {
+    if (g[3] !== "C") return;
+    const r = [g[4], g[5], g[6], g[0], g[1], g[2] === 1 ? "+" : "-", D.cats[i]];
+    for (const X of OTHERS){ const j = VS[X].pRef[i]; if (j >= 0){ const p = G[X].genes[j]; r.push(p[4], p[5], p[6], VS[X].iRef[i], VS[X].sRef[i] ? "yes" : "no"); } else r.push("", "", "", "", ""); }
+    rows.push(r);
+  });
+  for (const X of OTHERS) G[X].genes.forEach((g, j) => { if (g[3] === "C" && VS[X].pX[j] === -2){
+    const r = ["", "", "", "", "", "", `${G[X].label} only (no partner in reference)`];
+    for (const Y of OTHERS) r.push(...(Y === X ? [g[4], g[5], g[6], "", ""] : ["", "", "", "", ""]));
+    rows.push(r); } });
+  return csv(rows);
+}
+function blocksCsv(){
+  const rows = [["comparison","block","genome_1","start_1","end_1","genome_2","start_2","end_2","orientation","gene_pairs","mean_aa_identity"]];
+  const add = (a, b, blocks, name) => blocks.forEach((bl, n) => rows.push([name, n+1, G[a].label, bl[0], bl[1], G[b].label, bl[2], bl[3], bl[4] === 1 ? "collinear" : "inverted", bl[5], bl[6]]));
+  for (const X of OTHERS) add(REF, X, VS[X].blocks, `reference vs ${G[X].label}`);
+  for (const p of D.adj) if (p.a !== REF && p.b !== REF) add(p.a, p.b, p.blocks, `neighbouring tracks ${G[p.a].label} vs ${G[p.b].label}`);
+  return csv(rows);
+}
+function regionsCsv(){
+  const rows = [["region_set","region","genome","start","end","length_bp","genes","locus_tags","products"]];
+  for (const [key, lab, gk] of D.regionSets) D.regions[key].forEach((r, n) => rows.push([lab, n+1, G[gk].label, r.s, r.e, r.e-r.s+1, r.g.length,
+    r.g.map(i => G[gk].genes[i][4]).join(" "), r.g.map(i => G[gk].genes[i][6] || "hypothetical protein").join("; ")]));
+  return csv(rows);
+}
+function optsLine(o){ return `minimum identity ${o.minId}%, minimum coverage ${o.minCov}%, seed word length ${o.k}, up to ${o.maxSkip} genes skipped and ${o.maxGapKb} kb gaps inside a block, at least ${o.minGenes} genes per block, minimum ORF ${o.minOrf} bp, rotation to dnaA ${o.rotate ? "on" : "off"}`; }
+function summaryTxt(){
+  const L = [];
+  L.push("Genome Synteny Studio: run summary" + (D.example ? " (SIMULATED EXAMPLE)" : ""), "");
+  L.push("Genomes (track order):");
+  ORDER.forEach((k, n) => { const g = G[k]; L.push(`  ${n+1}. ${g.label}${k === REF ? "  [reference]" : ""}: ${fmt(g.len)} bp, ${g.gc.toFixed(2)}% G+C, ${g.contigs.length} contig(s), ${g.genes.filter(x => x[3] === "C").length} CDS (genes from ${g.genesFrom})`); });
+  L.push("", "Reference comparisons:");
+  for (const X of OTHERS){ const s = VS[X].stats;
+    L.push(`  ${G[REF].label} vs ${G[X].label}: ${s.anchors} reciprocal best hits (${s.inBlocks} in ${s.blocks} collinear blocks); ${s.inverted} inverted blocks (${fmt(s.invBp)} bp of the reference);`,
+           `     ${s.refCov.toFixed(1)}% of the reference and ${s.xCov.toFixed(1)}% of ${G[X].label} in blocks; mean aa identity ${s.meanIdy.toFixed(1)}%; ${s.refWith}/${s.refCds} reference CDS with a partner`); }
+  L.push("", "Neighbouring tracks (ribbons):");
+  for (const p of D.adj) L.push(`  ${G[p.a].label} vs ${G[p.b].label}: ${p.anchors.length} gene pairs, ${p.blocks.length} blocks, ${p.blocks.filter(b => b[4] === -1).length} inverted`);
+  if (OTHERS.length){ L.push("", "Reference CDS by genomes with a partner:"); for (const [c, n] of Object.entries(D.catCounts).sort((a, b) => b[1]-a[1])) L.push(`  ${c}: ${n}`); }
+  L.push("", "Genome-specific regions (>= 2 genes or >= 2 kb without a partner):");
+  for (const [key, lab] of D.regionSets) L.push(`  ${lab}: ${D.regions[key].length}`);
+  if ((D.rotLog || []).length){ L.push("", "Orientation:"); D.rotLog.forEach(x => L.push("  " + x)); }
+  const notes = ORDER.flatMap(k => (G[k].notes || []).map(n => `${G[k].label}: ${n}`)); if (notes.length){ L.push("", "Notes:"); notes.forEach(x => L.push("  " + x)); }
+  L.push("", "Settings: " + optsLine(D.opts));
+  return L.join("\n") + "\n";
+}
+function methodsText(){
+  const o = D.opts, ann = ORDER.filter(k => G[k].genesFrom === "annotation").map(k => G[k].label), orf = ORDER.filter(k => G[k].genesFrom === "predicted ORFs").map(k => G[k].label);
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length-1];
+  let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.0 (https://ptemidayo.github.io/genome-synteny-studio), a browser-based tool that compares genomes at the protein level. `;
+  if (ann.length) t += `Protein-coding genes were taken from the supplied annotation${ann.length > 1 ? "s" : ""} (${list(ann)}). `;
+  if (orf.length) t += `For ${list(orf)}, open reading frames of at least ${o.minOrf} bp (start codons ATG, GTG and TTG) were predicted on both strands and the longest non-overlapping frames were kept. `;
+  if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA). `;
+  t += `For each pair of genomes, candidate protein pairs sharing at least ${o.minShared || 3} exact ${o.k}-residue words were aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, gap extension 1). Pairs with at least ${o.minId}% amino-acid identity over at least ${o.minCov}% of both proteins that were each other's best hit (reciprocal best hits) were kept as anchors. `;
+  t += `Anchors were chained in gene order into collinear blocks (at most ${o.maxSkip} intervening genes and ${o.maxGapKb} kb between consecutive anchors, at least ${o.minGenes} anchors per block); blocks whose gene order was reversed in the second genome were classed as inversions. `;
+  t += `Ribbons connect neighbouring genomes in the order ${list(ORDER.map(k => G[k].label))} and are coloured by position on the reference genome (${G[REF].label}). Every genome was also compared directly with the reference to assign gene partners, to classify reference genes by the genomes in which they have a partner, and to identify genome-specific regions (runs of at least two protein-coding genes, or at least 2 kb, without a reciprocal best hit).`;
+  return t;
+}
+function addPngDpi(buf, dpi){                 // insert a pHYs chunk so Word, Illustrator and journals read the resolution
+  const u8 = new Uint8Array(buf), ppm = Math.round(dpi / 0.0254);
+  const crcT = crcTable(), crc = d => { let c = 0xFFFFFFFF; for (const b of d) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const body = new Uint8Array(13), dv = new DataView(body.buffer);
+  body.set([112,72,89,115]); dv.setUint32(4, ppm); dv.setUint32(8, ppm); body[12] = 1;
+  const chunk = new Uint8Array(21), cv2 = new DataView(chunk.buffer);
+  cv2.setUint32(0, 9); chunk.set(body, 4); cv2.setUint32(17, crc(body));
+  const at = 33;                              // signature (8) + IHDR chunk (25)
+  const out = new Uint8Array(u8.length + 21); out.set(u8.subarray(0, at)); out.set(chunk, at); out.set(u8.subarray(at), at + 21);
+  return out;
+}
+let _crcT = null;
+function crcTable(){ if (_crcT) return _crcT; _crcT = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; _crcT[n] = c >>> 0; } return _crcT; }
+
+// minimal canvas-to-SVG context (covers the calls draw() makes)
+function SvgCtx(w, h){
+  this.isSvg = true; this.canvas = {width:w, height:h, style:{}}; this.parts = []; this.defs = []; this.stack = []; this.path = []; this.open = 0; this.clipN = 0;
+  this.fillStyle = "#000"; this.strokeStyle = "#000"; this.lineWidth = 1; this.globalAlpha = 1; this.font = `10px ${FONT}`; this.textAlign = "start"; this.textBaseline = "alphabetic";
+  this.m = document.createElement("canvas").getContext("2d");
+}
+SvgCtx.prototype = {
+  setTransform(){}, save(){ this.stack.push({fillStyle:this.fillStyle, strokeStyle:this.strokeStyle, lineWidth:this.lineWidth, globalAlpha:this.globalAlpha, font:this.font, textAlign:this.textAlign, textBaseline:this.textBaseline, open:this.open}); this.open = 0; },
+  restore(){ while (this.open-- > 0) this.parts.push("</g>"); const s = this.stack.pop(); if (s) Object.assign(this, s); },
+  beginPath(){ this.path = []; }, moveTo(x, y){ this.path.push(`M${x.toFixed(2)} ${y.toFixed(2)}`); }, lineTo(x, y){ this.path.push(`L${x.toFixed(2)} ${y.toFixed(2)}`); },
+  closePath(){ this.path.push("Z"); }, rect(x, y, w, h){ this.path.push(`M${x} ${y}h${w}v${h}h${-w}Z`); },
+  clip(){ const id = "clip" + (this.clipN++); this.defs.push(`<clipPath id="${id}"><path d="${this.path.join("")}"/></clipPath>`); this.parts.push(`<g clip-path="url(#${id})">`); this.open++; },
+  paint(style){ if (style && style.hatch){ if (!this.hatchDef){ this.hatchDef = true; this.defs.push(`<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0M-1 1L1 -1M5 7L7 5" stroke="rgba(0,0,0,.55)" stroke-width="1"/></pattern>`); } return "url(#hatch)"; } return style; },
+  alpha(){ return this.globalAlpha < 1 ? ` opacity="${this.globalAlpha}"` : ""; },
+  fill(){ this.parts.push(`<path d="${this.path.join("")}" fill="${this.paint(this.fillStyle)}"${this.alpha()}/>`); },
+  stroke(){ this.parts.push(`<path d="${this.path.join("")}" fill="none" stroke="${this.strokeStyle}" stroke-width="${this.lineWidth}"${this.alpha()}/>`); },
+  fillRect(x, y, w, h){ this.parts.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" fill="${this.paint(this.fillStyle)}"${this.alpha()}/>`); },
+  strokeRect(x, y, w, h){ this.parts.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" fill="none" stroke="${this.strokeStyle}" stroke-width="${this.lineWidth}"/>`); },
+  measureText(t){ this.m.font = this.font; return this.m.measureText(t); },
+  createPattern(){ return HATCH; },
+  fillText(t, x, y){
+    const m = this.font.match(/^(italic\s+)?(\d+\s+)?([\d.]+)px\s+(.*)$/) || [];
+    const anchor = this.textAlign === "right" || this.textAlign === "end" ? "end" : this.textAlign === "center" ? "middle" : "start";
+    const base = this.textBaseline === "middle" ? ` dominant-baseline="central"` : "";
+    this.parts.push(`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="${m[3] || 10}"${m[2] ? ` font-weight="${m[2].trim()}"` : ""}${m[1] ? ` font-style="italic"` : ""} text-anchor="${anchor}"${base} fill="${this.fillStyle}"${this.alpha()}>${esc(t)}</text>`);
+  },
+  svg(){ return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.canvas.width}" height="${this.canvas.height}" viewBox="0 0 ${this.canvas.width} ${this.canvas.height}"><defs>${this.defs.join("")}</defs>${this.parts.join("")}</svg>`; }
+};
+const EXPORT_W = 1080, EXPORT_IN = 7;
+function fileBase(){ return D.example ? "synteny_example" : "synteny_" + ORDER.map(k => slug(G[k].label)).join("_").slice(0, 60); }
+document.querySelectorAll("[data-fig]").forEach(b => b.onclick = async () => {
+  if (!D) return;
+  const kind = b.dataset.fig, keepSel = S.sel; S.sel = null;
+  try {
+    if (kind === "svg"){
+      const c = new SvgCtx(EXPORT_W, 10); draw(c, EXPORT_W, 1, true);
+      await saveFile(fileBase() + ".svg", c.svg());
+    } else {
+      const dpi = kind === "png600" ? 600 : 300, scale = dpi*EXPORT_IN/EXPORT_W;
+      const off = document.createElement("canvas"); draw(off.getContext("2d"), EXPORT_W, scale, true);
+      const blob = await new Promise(r => off.toBlob(r, "image/png"));
+      const png = addPngDpi(await blob.arrayBuffer(), dpi);
+      await saveFile(`${fileBase()}_${dpi}dpi.png`, new Blob([png], {type:"image/png"}));
+    }
+  } finally { S.sel = keepSel; render(); }
+});
+document.querySelectorAll("[data-out]").forEach(b => b.onclick = async () => {
+  if (!D) return;
+  const k = b.dataset.out, base = fileBase();
+  if (k === "partners") await saveFile(base + "_gene_partners.csv", partnersCsv());
+  if (k === "blocks") await saveFile(base + "_collinear_blocks.csv", blocksCsv());
+  if (k === "regions") await saveFile(base + "_specific_regions.csv", regionsCsv());
+  if (k === "summary") await saveFile(base + "_summary.txt", summaryTxt());
+  if (k === "html"){
+    const json = JSON.stringify(D).replace(/</g, "\\u003c");
+    const at = PRISTINE.indexOf(ENGINE_TAG);
+    const html = PRISTINE.slice(0, at) + PRE_TAG + json + END_TAG + "\n" + PRISTINE.slice(at);
+    await saveFile(base + "_results.html", html);
+  }
+});
+$("#copyMethods").onclick = async () => { const t = $("#methods"); try { await navigator.clipboard.writeText(t.value); toast("Copied"); } catch (e){ t.select(); document.execCommand && document.execCommand("copy"); toast("Copied"); } };
+
+// ================================================================ start
+(function start(){
+  const pre = document.getElementById("preload");
+  if (pre){ try { showResult(JSON.parse(pre.textContent), false); return; } catch (e){ console.error(e); } }
+  runMsg({cmd:"example", opts:getOpts()});
+})();
+</script>
+</body>
+</html>

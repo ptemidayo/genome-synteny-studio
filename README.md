@@ -1,0 +1,76 @@
+# Genome Synteny Studio
+
+**Open the tool: https://ptemidayo.github.io/genome-synteny-studio/**
+
+Genome Synteny Studio is a browser-based tool for comparing gene order (synteny) between two to five bacterial genomes. Upload your genomes, press one button, and get an interactive, Mauve-style synteny view with publication figures and tables.
+
+- **Nothing to install.** It runs in any modern browser (Chrome, Edge, Firefox, Safari) on Windows, macOS or Linux.
+- **Your data stay private.** All computation happens on your own computer; files are never uploaded to a server.
+- **Works between distant genomes.** Genomes are compared at the protein level, which stays sensitive where whole-genome DNA alignment (for example progressiveMauve) fails or crashes.
+
+## Input
+
+For each genome (up to five), any of:
+
+| Input | Notes |
+|---|---|
+| GenBank (`.gbk`, `.gbff`) | sequence and annotation in one file |
+| FASTA + GFF3 | e.g. from Bakta, Prokka, PGAP or NCBI Datasets; sequence names must match |
+| GFF3 with a `##FASTA` section | e.g. Bakta or Prokka `.gff3` |
+| FASTA only | genes are predicted as open reading frames (less accurate; supply an annotation when you can) |
+
+Gzipped files (`.gz`) are accepted. Draft assemblies are drawn as concatenated contigs (largest first).
+
+## Output
+
+- Interactive view: zoom from whole genomes down to individual genes, click genes to see their partners in the other genomes, search genes, and browse genome-specific regions.
+- Figures: PNG at 300 or 600 dpi, or vector SVG (7 inches wide).
+- Tables (CSV): gene partners with amino-acid identity, collinear blocks with orientation, and genome-specific regions; a summary text file.
+- A self-contained HTML results file that reopens offline and can be shared with colleagues.
+- A Methods paragraph describing the run and its settings.
+
+## Method
+
+1. Protein-coding genes are taken from the annotation (or predicted as ORFs ≥ 300 bp from a FASTA).
+2. Complete single-contig chromosomes are rotated to start at *dnaA* (found by annotation or as the reciprocal best hit of the reference *dnaA*).
+3. For each pair of genomes, candidate protein pairs sharing at least three exact 4-residue words are aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, extension 1).
+4. Pairs with ≥ 30% amino-acid identity over ≥ 50% of both proteins that are each other's best hit (reciprocal best hits) become anchors.
+5. Anchors are chained in gene order into collinear blocks (≤ 8 intervening genes, ≤ 20 kb gaps, ≥ 3 anchors per block). A block whose gene order is reversed in the second genome is an inversion.
+6. Ribbons connect neighbouring tracks and are coloured by position on the reference genome. Every genome is also compared directly with the reference for gene partners, gene categories and genome-specific regions (≥ 2 genes or ≥ 2 kb without a reciprocal best hit).
+
+All thresholds can be changed under *Alignment settings*.
+
+**Limitations.** Partners are reciprocal best hits, not a formal orthology analysis (use OrthoFinder or similar for that). Intergenic and non-coding sequence is not aligned. The built-in ORF prediction for FASTA-only input is simple and can miss genes. Runtime and memory depend on your computer; five genomes of about 4,000 genes take one to three minutes on a typical laptop.
+
+## Example data
+
+`example_data/` holds four simulated genomes in the different input formats (GenBank, FASTA + GFF3 in three contigs, GFF3 with `##FASTA`, FASTA only) with a known inversion, translocation, deletion and genomic islands. The tool also shows a built-in simulated example when it opens.
+
+## Running offline
+
+Download `index.html` and open it in a browser. It contains the whole tool and needs no internet connection (fonts fall back to system fonts).
+
+## Building from source
+
+`index.html` is built from `src/app_template.html` (interface) and `src/engine.js` (alignment engine, run in a Web Worker):
+
+```bash
+python3 src/build.py          # writes index.html
+node -e "require('./src/engine.js')"   # the engine also loads in Node.js for testing
+```
+
+## Citation
+
+If you use Genome Synteny Studio in your work, please cite:
+
+> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.0). https://github.com/ptemidayo/genome-synteny-studio
+
+See `CITATION.cff`. A DOI can be added through Zenodo (see below).
+
+## Issues and suggestions
+
+Please open an issue on GitHub: https://github.com/ptemidayo/genome-synteny-studio/issues
+
+## License
+
+MIT; see `LICENSE`.
