@@ -1,5 +1,7 @@
 # Genome Synteny Studio
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24611912.svg)](https://doi.org/10.5281/zenodo.24611912)
+
 **Open the tool: https://elufisantemidayo.com/genome-synteny-studio/**
 
 Genome Synteny Studio is a browser-based tool for comparing gene order (synteny) between two to five bacterial genomes. Upload your genomes, press one button, and get an interactive, Mauve-style synteny view with publication figures and tables.
@@ -63,9 +65,9 @@ node -e "require('./src/engine.js')"   # the engine also loads in Node.js for te
 
 If you use Genome Synteny Studio in your work, please cite:
 
-> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.0). https://github.com/ptemidayo/genome-synteny-studio
+> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.0). Zenodo. https://doi.org/10.5281/zenodo.24611912
 
-See `CITATION.cff`. A DOI can be added through Zenodo (see below).
+See `CITATION.cff`.
 
 ## Issues and suggestions
 
