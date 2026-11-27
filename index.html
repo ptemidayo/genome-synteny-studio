@@ -171,7 +171,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12px}
         <li>Anchors are chained in gene order into collinear blocks; a block whose order runs backwards in the second genome is an inversion.</li>
         <li>Neighbouring tracks are compared for the ribbons; every genome is also compared directly with the reference for gene partners, categories and genome-specific regions.</li>
       </ul>
-      <p>Five genomes of about 4,000 genes take one to three minutes on a laptop. Larger or draft genomes work too; drafts are drawn as concatenated contigs (largest first) and are not rotated.</p>
+      <p>Five genomes of about 4,000 genes take one to three minutes on a laptop. Larger or draft genomes work too; drafts are drawn as concatenated contigs (largest first) and are not rotated. Complete chromosomes are rotated to start at <i>dnaA</i> (or, without an annotation, at the origin estimated from GC skew) and flipped where needed so all genomes read in the reference's direction.</p>
     </details>
   </section>
 
@@ -463,7 +463,16 @@ function buildGenome(spec, opts) {
       prot: translate(st === 1 ? seq.slice(s - 1, e) : revcomp(seq.slice(s - 1, e))) }));
   }
   genes.sort((a, b) => a.s - b.s);
-  return { label: spec.label || org || fdesc || spec.fallback || spec.key, org, notes, key: spec.key, len: L, gc: 100 * gcN / Math.max(1, gcN + atN), contigs: ctg, genes,
+  // replication origin estimate for complete chromosomes: minimum of the cumulative GC skew (1 kb steps)
+  let ori = 0;
+  if (ctg.length === 1 && L > 200000) {
+    let cum = 0, mn = Infinity, w = 0;
+    for (let i = 0; i < L; i++) {
+      const c = seq.charCodeAt(i); if (c === 71) cum++; else if (c === 67) cum--;
+      if (++w === 1000 || i === L - 1) { w = 0; if (cum < mn) { mn = cum; ori = i + 1; } }
+    }
+  }
+  return { label: spec.label || org || fdesc || spec.fallback || spec.key, org, notes, ori, key: spec.key, len: L, gc: 100 * gcN / Math.max(1, gcN + atN), contigs: ctg, genes,
            genesFrom: fromAnnot && usable.length ? "annotation" : "predicted ORFs" };
 }
 
@@ -666,26 +675,32 @@ function analyse(genomes, orderKeys, refKey, opts, post) {
   const rotLog = [];
   if (opts.rotate) {
     const remapPairs = (k, remap) => { for (const [key, an] of pairs) { const [a, b] = key.split("|"); for (const x of an) { if (a === k) x.a = remap[x.a]; if (b === k) x.b = remap[x.b]; } } };
-    const refG = G[refKey]; let refD = findDnaA(refG);
+    const refG = G[refKey]; let refD = findDnaA(refG), refHow = "dnaA";
+    const atOri = X => { if (!X.ori) return -1; let i = X.genes.findIndex(g => g.s >= X.ori); return X.genes.length ? (i < 0 ? 0 : i) : -1; };
+    if (refD < 0 && refG.contigs.length === 1) { refD = atOri(refG); if (refD >= 0) refHow = "origin"; }
     const keys = [refKey, ...others];
     for (const k of keys) {
       const X = G[k];
       if (X.contigs.length > 1) { rotLog.push(`${X.label}: draft genome (${X.contigs.length} contigs), kept as uploaded`); if (k === refKey) refD = -1; continue; }
       let gi = k === refKey ? refD : findDnaA(X), flip = gi >= 0 && X.genes[gi].strand === -1, how = "dnaA";
+      if (k === refKey && refHow === "origin") { flip = false; how = `the replication origin estimated from GC skew (${(refG.ori / 1e6).toFixed(2)} Mb; dnaA not annotated)`; }
       if (gi < 0 && k !== refKey && refD >= 0) {
-        // dnaA not annotated/predicted here: use the partner of dnaA, or of the nearest downstream reference gene that has one
-        const an = getPair(refKey, k);
+        // dnaA not found here: use the partner of the reference start gene, or of the nearest downstream reference gene that has one,
+        // and reverse-complement when that partner sits on the opposite strand, so the genome matches the reference orientation
+        const an = getPair(refKey, k), what = refHow === "dnaA" ? "dnaA" : "the reference start gene";
         for (let t = 0; t < 30 && gi < 0; t++) {
           const ri = (refD + t) % refG.genes.length, p = an.find(x => x.a === ri);
           if (!p) continue;
-          gi = p.b; flip = X.genes[p.b].strand !== refG.genes[ri].strand; how = t ? `the counterpart of ${refG.genes[ri].locus} (${t} gene${t > 1 ? "s" : ""} after dnaA in ${refG.label})` : "the counterpart of dnaA";
+          gi = p.b; flip = X.genes[p.b].strand !== refG.genes[ri].strand;
+          how = `the counterpart of ${refG.genes[ri].locus}` + (refHow === "dnaA" ? (t ? ` (${t} gene${t > 1 ? "s" : ""} after dnaA in ${refG.label})` : " (dnaA)") : ` (the first ${refG.label} gene${t ? ` with a partner, ${t} after` : ""} at its origin)`);
         }
+        if (gi < 0 && X.ori) { gi = atOri(X); flip = false; how = `the replication origin estimated from GC skew (${(X.ori / 1e6).toFixed(2)} Mb; no ${what} counterpart)`; }
       }
       if (gi < 0) { rotLog.push(`${X.label}: dnaA not found, kept as uploaded`); if (k === refKey) refD = -1; continue; }
       const remap = rotateGenome(X, gi, flip);
       remapPairs(k, remap);
       if (k === refKey) refD = remap[refD];
-      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented" : ""}`);
+      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented to match the reference" : ""}`);
     }
   }
   post(88, "Chaining collinear blocks");
@@ -1417,7 +1432,7 @@ function methodsText(){
   let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.0 (https://doi.org/10.5281/zenodo.24611912), a browser-based tool that compares genomes at the protein level. `;
   if (ann.length) t += `Protein-coding genes were taken from the supplied annotation${ann.length > 1 ? "s" : ""} (${list(ann)}). `;
   if (orf.length) t += `For ${list(orf)}, open reading frames of at least ${o.minOrf} bp (start codons ATG, GTG and TTG) were predicted on both strands and the longest non-overlapping frames were kept. `;
-  if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA). `;
+  if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA) or, when dnaA could not be identified in the reference, at the replication origin estimated from the minimum of the cumulative GC skew; the other chromosomes were rotated to the partner of the reference start gene and reverse-complemented where needed so that all genomes share the reference orientation. `;
   t += `For each pair of genomes, candidate protein pairs sharing at least ${o.minShared || 3} exact ${o.k}-residue words were aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, gap extension 1). Pairs with at least ${o.minId}% amino-acid identity over at least ${o.minCov}% of both proteins that were each other's best hit (reciprocal best hits) were kept as anchors. `;
   t += `Anchors were chained in gene order into collinear blocks (at most ${o.maxSkip} intervening genes and ${o.maxGapKb} kb between consecutive anchors, at least ${o.minGenes} anchors per block); blocks whose gene order was reversed in the second genome were classed as inversions. `;
   t += `Ribbons connect neighbouring genomes in the order ${list(ORDER.map(k => G[k].label))} and are coloured by position on the reference genome (${G[REF].label}). Every genome was also compared directly with the reference to assign gene partners, to classify reference genes by the genomes in which they have a partner, and to identify genome-specific regions (runs of at least two protein-coding genes, or at least 2 kb, without a reciprocal best hit).`;

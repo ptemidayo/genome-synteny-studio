@@ -171,7 +171,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12px}
         <li>Anchors are chained in gene order into collinear blocks; a block whose order runs backwards in the second genome is an inversion.</li>
         <li>Neighbouring tracks are compared for the ribbons; every genome is also compared directly with the reference for gene partners, categories and genome-specific regions.</li>
       </ul>
-      <p>Five genomes of about 4,000 genes take one to three minutes on a laptop. Larger or draft genomes work too; drafts are drawn as concatenated contigs (largest first) and are not rotated.</p>
+      <p>Five genomes of about 4,000 genes take one to three minutes on a laptop. Larger or draft genomes work too; drafts are drawn as concatenated contigs (largest first) and are not rotated. Complete chromosomes are rotated to start at <i>dnaA</i> (or, without an annotation, at the origin estimated from GC skew) and flipped where needed so all genomes read in the reference's direction.</p>
     </details>
   </section>
 
@@ -849,7 +849,7 @@ function methodsText(){
   let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.0 (https://doi.org/10.5281/zenodo.24611912), a browser-based tool that compares genomes at the protein level. `;
   if (ann.length) t += `Protein-coding genes were taken from the supplied annotation${ann.length > 1 ? "s" : ""} (${list(ann)}). `;
   if (orf.length) t += `For ${list(orf)}, open reading frames of at least ${o.minOrf} bp (start codons ATG, GTG and TTG) were predicted on both strands and the longest non-overlapping frames were kept. `;
-  if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA). `;
+  if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA) or, when dnaA could not be identified in the reference, at the replication origin estimated from the minimum of the cumulative GC skew; the other chromosomes were rotated to the partner of the reference start gene and reverse-complemented where needed so that all genomes share the reference orientation. `;
   t += `For each pair of genomes, candidate protein pairs sharing at least ${o.minShared || 3} exact ${o.k}-residue words were aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, gap extension 1). Pairs with at least ${o.minId}% amino-acid identity over at least ${o.minCov}% of both proteins that were each other's best hit (reciprocal best hits) were kept as anchors. `;
   t += `Anchors were chained in gene order into collinear blocks (at most ${o.maxSkip} intervening genes and ${o.maxGapKb} kb between consecutive anchors, at least ${o.minGenes} anchors per block); blocks whose gene order was reversed in the second genome were classed as inversions. `;
   t += `Ribbons connect neighbouring genomes in the order ${list(ORDER.map(k => G[k].label))} and are coloured by position on the reference genome (${G[REF].label}). Every genome was also compared directly with the reference to assign gene partners, to classify reference genes by the genomes in which they have a partner, and to identify genome-specific regions (runs of at least two protein-coding genes, or at least 2 kb, without a reciprocal best hit).`;

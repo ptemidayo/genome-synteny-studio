@@ -34,7 +34,7 @@ Gzipped files (`.gz`) are accepted. Draft assemblies are drawn as concatenated c
 ## Method
 
 1. Protein-coding genes are taken from the annotation (or predicted as ORFs ≥ 300 bp from a FASTA).
-2. Complete single-contig chromosomes are rotated to start at *dnaA* (found by annotation or as the reciprocal best hit of the reference *dnaA*).
+2. Complete single-contig chromosomes are rotated to start at *dnaA* (found by annotation or as the reciprocal best hit of the reference *dnaA*). When the reference has no annotated *dnaA* (e.g. FASTA-only input), it starts at the replication origin estimated from the cumulative GC skew, and every other chromosome is rotated to the partner of the reference's first gene and reverse-complemented if it was deposited on the opposite strand. This prevents a whole-genome strand flip from being reported as inversions.
 3. For each pair of genomes, candidate protein pairs sharing at least three exact 4-residue words are aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, extension 1).
 4. Pairs with ≥ 30% amino-acid identity over ≥ 50% of both proteins that are each other's best hit (reciprocal best hits) become anchors.
 5. Anchors are chained in gene order into collinear blocks (≤ 8 intervening genes, ≤ 20 kb gaps, ≥ 3 anchors per block). A block whose gene order is reversed in the second genome is an inversion.

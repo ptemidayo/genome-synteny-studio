@@ -216,7 +216,16 @@ function buildGenome(spec, opts) {
       prot: translate(st === 1 ? seq.slice(s - 1, e) : revcomp(seq.slice(s - 1, e))) }));
   }
   genes.sort((a, b) => a.s - b.s);
-  return { label: spec.label || org || fdesc || spec.fallback || spec.key, org, notes, key: spec.key, len: L, gc: 100 * gcN / Math.max(1, gcN + atN), contigs: ctg, genes,
+  // replication origin estimate for complete chromosomes: minimum of the cumulative GC skew (1 kb steps)
+  let ori = 0;
+  if (ctg.length === 1 && L > 200000) {
+    let cum = 0, mn = Infinity, w = 0;
+    for (let i = 0; i < L; i++) {
+      const c = seq.charCodeAt(i); if (c === 71) cum++; else if (c === 67) cum--;
+      if (++w === 1000 || i === L - 1) { w = 0; if (cum < mn) { mn = cum; ori = i + 1; } }
+    }
+  }
+  return { label: spec.label || org || fdesc || spec.fallback || spec.key, org, notes, ori, key: spec.key, len: L, gc: 100 * gcN / Math.max(1, gcN + atN), contigs: ctg, genes,
            genesFrom: fromAnnot && usable.length ? "annotation" : "predicted ORFs" };
 }
 
@@ -419,26 +428,32 @@ function analyse(genomes, orderKeys, refKey, opts, post) {
   const rotLog = [];
   if (opts.rotate) {
     const remapPairs = (k, remap) => { for (const [key, an] of pairs) { const [a, b] = key.split("|"); for (const x of an) { if (a === k) x.a = remap[x.a]; if (b === k) x.b = remap[x.b]; } } };
-    const refG = G[refKey]; let refD = findDnaA(refG);
+    const refG = G[refKey]; let refD = findDnaA(refG), refHow = "dnaA";
+    const atOri = X => { if (!X.ori) return -1; let i = X.genes.findIndex(g => g.s >= X.ori); return X.genes.length ? (i < 0 ? 0 : i) : -1; };
+    if (refD < 0 && refG.contigs.length === 1) { refD = atOri(refG); if (refD >= 0) refHow = "origin"; }
     const keys = [refKey, ...others];
     for (const k of keys) {
       const X = G[k];
       if (X.contigs.length > 1) { rotLog.push(`${X.label}: draft genome (${X.contigs.length} contigs), kept as uploaded`); if (k === refKey) refD = -1; continue; }
       let gi = k === refKey ? refD : findDnaA(X), flip = gi >= 0 && X.genes[gi].strand === -1, how = "dnaA";
+      if (k === refKey && refHow === "origin") { flip = false; how = `the replication origin estimated from GC skew (${(refG.ori / 1e6).toFixed(2)} Mb; dnaA not annotated)`; }
       if (gi < 0 && k !== refKey && refD >= 0) {
-        // dnaA not annotated/predicted here: use the partner of dnaA, or of the nearest downstream reference gene that has one
-        const an = getPair(refKey, k);
+        // dnaA not found here: use the partner of the reference start gene, or of the nearest downstream reference gene that has one,
+        // and reverse-complement when that partner sits on the opposite strand, so the genome matches the reference orientation
+        const an = getPair(refKey, k), what = refHow === "dnaA" ? "dnaA" : "the reference start gene";
         for (let t = 0; t < 30 && gi < 0; t++) {
           const ri = (refD + t) % refG.genes.length, p = an.find(x => x.a === ri);
           if (!p) continue;
-          gi = p.b; flip = X.genes[p.b].strand !== refG.genes[ri].strand; how = t ? `the counterpart of ${refG.genes[ri].locus} (${t} gene${t > 1 ? "s" : ""} after dnaA in ${refG.label})` : "the counterpart of dnaA";
+          gi = p.b; flip = X.genes[p.b].strand !== refG.genes[ri].strand;
+          how = `the counterpart of ${refG.genes[ri].locus}` + (refHow === "dnaA" ? (t ? ` (${t} gene${t > 1 ? "s" : ""} after dnaA in ${refG.label})` : " (dnaA)") : ` (the first ${refG.label} gene${t ? ` with a partner, ${t} after` : ""} at its origin)`);
         }
+        if (gi < 0 && X.ori) { gi = atOri(X); flip = false; how = `the replication origin estimated from GC skew (${(X.ori / 1e6).toFixed(2)} Mb; no ${what} counterpart)`; }
       }
       if (gi < 0) { rotLog.push(`${X.label}: dnaA not found, kept as uploaded`); if (k === refKey) refD = -1; continue; }
       const remap = rotateGenome(X, gi, flip);
       remapPairs(k, remap);
       if (k === refKey) refD = remap[refD];
-      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented" : ""}`);
+      rotLog.push(`${X.label}: rotated to start at ${how}${flip ? ", reverse-complemented to match the reference" : ""}`);
     }
   }
   post(88, "Chaining collinear blocks");
