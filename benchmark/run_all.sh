@@ -19,7 +19,7 @@
 set -euo pipefail
 BASES="${1:?bases.tsv}"; OUT="${2:?output folder}"; MODE="${3:-quick}"
 HERE=$(cd "$(dirname "$0")" && pwd)
-ENV_BENCH="${ENV_BENCH:-bench}"; ENV_MUMMER="${ENV_MUMMER:-mummer3}"; ENV_MAUVE="${ENV_MAUVE:-mauve}"; ENV_MCSCANX="${ENV_MCSCANX:-mcscanx}"
+ENV_BENCH="${ENV_BENCH:-bench}"; ENV_MUMMER="${ENV_MUMMER:-mummer3}"; ENV_MAUVE="${ENV_MAUVE:-pmauve}"; ENV_MCSCANX="${ENV_MCSCANX:-mcscanx}"
 DEFAULT_RUNNER='conda run --no-capture-output -n {env}'
 RUNNER="${RUNNER:-$DEFAULT_RUNNER}"
 TOOLS="${TOOLS:-gss,gss_fasta,nucmer,promer,mauve,mcscanx}"

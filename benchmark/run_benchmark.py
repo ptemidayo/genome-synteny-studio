@@ -5,7 +5,7 @@ run_benchmark.py - run synteny tools on simulated genome pairs and score them ag
   python3 run_benchmark.py --sim sim --out results \
       --tools gss,gss_fasta,nucmer,promer,mauve,mcscanx \
       --runner "conda run --no-capture-output -n {env}" \
-      --env-mummer mummer3 --env-mauve mauve --env-mcscanx mcscanx
+      --env-mummer mummer3 --env-mauve pmauve --env-mcscanx mcscanx
 
 Writes results/<sample>/<tool>/ (raw output, tool.log, run.json) and
 results/scores.tsv (one row per sample x tool). Re-running skips tool runs that already
@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--tools", default="gss,gss_fasta,nucmer,promer,mauve,mcscanx")
     ap.add_argument("--runner", default="conda run --no-capture-output -n {env}",
                     help="prefix for tools in conda environments; '' if all tools are on PATH")
-    ap.add_argument("--env-mummer", default="mummer3"), ap.add_argument("--env-mauve", default="mauve")
+    ap.add_argument("--env-mummer", default="mummer3"), ap.add_argument("--env-mauve", default="pmauve")
     ap.add_argument("--env-mcscanx", default="mcscanx"), ap.add_argument("--node", default="node")
     ap.add_argument("--timeout", type=int, default=7200, help="seconds per tool run")
     ap.add_argument("--samples", help="comma-separated subset of sample names")

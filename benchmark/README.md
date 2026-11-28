@@ -21,7 +21,7 @@ with DIAMOND all-against-all searches. Each tool runs with its documented defaul
 ## Install
 
 ```bash
-bash install_benchmark_tools.sh      # conda environments: bench, mummer3, mauve, mcscanx, datasets
+bash install_benchmark_tools.sh      # conda environments: bench, mummer3, pmauve, mcscanx, datasets
 ```
 
 ## Quick start (simulated benchmark, one command)

@@ -50,7 +50,7 @@ def main():
     ap.add_argument("--pairs", required=True), ap.add_argument("--out", required=True)
     ap.add_argument("--tools", default="gss,nucmer,promer,mauve,mcscanx")
     ap.add_argument("--runner", default="conda run --no-capture-output -n {env}")
-    ap.add_argument("--env-mummer", default="mummer3"), ap.add_argument("--env-mauve", default="mauve")
+    ap.add_argument("--env-mummer", default="mummer3"), ap.add_argument("--env-mauve", default="pmauve")
     ap.add_argument("--env-mcscanx", default="mcscanx"), ap.add_argument("--node", default="node")
     ap.add_argument("--timeout", type=int, default=7200), ap.add_argument("--force", action="store_true")
     ap.add_argument("--tol", type=int, default=5000), ap.add_argument("--step", type=int, default=1000)

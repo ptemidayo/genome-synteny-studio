@@ -36,7 +36,7 @@ class Env:
 
     def __init__(self, runner="conda run --no-capture-output -n {env}", envs=None, node="node"):
         self.runner = runner
-        self.envs = {"mummer": "mummer3", "mauve": "mauve", "mcscanx": "mcscanx"}
+        self.envs = {"mummer": "mummer3", "mauve": "pmauve", "mcscanx": "mcscanx"}
         self.envs.update(envs or {})
         self.node = node
 
