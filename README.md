@@ -61,6 +61,21 @@ python3 src/build.py          # writes index.html
 node -e "require('./src/engine.js')"   # the engine also loads in Node.js for testing
 ```
 
+## Command-line version
+
+`cli/gss_cli.js` runs the same engine from the command line (Node.js 16 or later), for scripted or large-scale use:
+
+```bash
+node cli/gss_cli.js --out results --ref 1 \
+    --genome "Strain A" a.fna a.gff3 --genome "Strain B" b.gbk
+```
+
+It writes collinear blocks, gene partners and gene-pair anchors as TSV files, plus a summary.
+
+## Benchmark
+
+`benchmark/` contains the scripts used to evaluate the tool against progressiveMauve, MUMmer and MCScanX on simulated genomes with known rearrangements and on published genomes, plus orientation, gene-prediction and run-time tests. See [benchmark/README.md](benchmark/README.md).
+
 ## Citation
 
 If you use Genome Synteny Studio in your work, please cite:
