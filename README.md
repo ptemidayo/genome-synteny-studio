@@ -1,6 +1,6 @@
 # Genome Synteny Studio
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24611912.svg)](https://doi.org/10.5281/zenodo.24611912)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24614410.svg)](https://doi.org/10.5281/zenodo.24614410)
 
 **Open the tool: https://elufisantemidayo.com/genome-synteny-studio/**
 
@@ -65,7 +65,7 @@ node -e "require('./src/engine.js')"   # the engine also loads in Node.js for te
 
 If you use Genome Synteny Studio in your work, please cite:
 
-> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.0). Zenodo. https://doi.org/10.5281/zenodo.24611912
+> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.1). Zenodo. https://doi.org/10.5281/zenodo.24614410
 
 See `CITATION.cff`.
 
