@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Elufisan
     given-names: Temidayo
-version: "1.0"
+version: "1.1"
 date-released: "2026-11-27"
 license: MIT
 doi: "10.5281/zenodo.24611912"
