@@ -5,7 +5,7 @@
  the annotated dnaA.
 
    node orientation_test.js --out orientation.tsv --trials 20 [--seed 1] \
-        --genome genomeA.fna genomeA.gff3 --genome genomeB.fna genomeB.gff3 ...
+        --genome genomeA.fna genomeA.gff3 [--name A] --genome genomeB.fna genomeB.gff3 ...
 
  For every genome (largest sequence only) and trial, a copy is rotated by a random offset and,
  with probability 0.5, reverse-complemented. The copy is compared with the original twice:
@@ -23,7 +23,8 @@ const E = globalThis.SyntenyEngine;
 const args = process.argv.slice(2), genomes = [];
 let out = "orientation.tsv", trials = 20, seed = 1;
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--genome") genomes.push([args[++i], args[++i]]);
+  if (args[i] === "--genome") genomes.push([args[++i], args[++i], null]);
+  else if (args[i] === "--name") { if (!genomes.length) { console.error("--name must follow --genome"); process.exit(2); } genomes[genomes.length - 1][2] = args[++i]; }
   else if (args[i] === "--out") out = args[++i];
   else if (args[i] === "--trials") trials = +args[++i];
   else if (args[i] === "--seed") seed = +args[++i];
@@ -46,8 +47,8 @@ function run(refFiles, qFiles) {
 const rows = [["genome", "trial", "mode", "rotation_bp", "reverse_complemented", "inverted_fraction", "start_offset_genes", "success", "orientation_note"].join("\t")];
 const orows = [["genome", "length_bp", "dnaA_start", "gc_skew_origin", "distance_bp", "distance_fraction"].join("\t")];
 const tally = {};
-for (const [fa, gff] of genomes) {
-  const name = path.basename(fa).replace(/\.[^.]+$/, "");
+for (const [fa, gff, label] of genomes) {
+  const name = label || path.basename(fa).replace(/\.[^.]+$/, "");
   const recs = E.parseFasta(fs.readFileSync(fa, "utf8"));
   const best = recs.reduce((a, b) => (b.seq.length > a.seq.length ? b : a));
   const seq = best.seq.toUpperCase(), L = seq.length;

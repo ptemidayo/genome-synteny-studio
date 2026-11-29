@@ -306,6 +306,9 @@ def main():
     for d in levels:
         for rep in range(1, a.reps + 1):
             sid = f"{a.name}_aa{int(round(d)):02d}_r{rep}"
+            if os.path.exists(os.path.join(a.out, sid, "meta.json")):
+                print(f"  {sid}: exists, skipped", file=sys.stderr)
+                continue
             rng = random.Random(f"{a.seed}-{a.name}-{d}-{rep}")
             mut, real = mutate(ref, genes, d / 100, rng, min(0.6, a.syn_factor * d / 100), min(0.45, a.ig_factor * d / 100))
             G = Genome(L, safe)
@@ -363,12 +366,15 @@ def main():
             rows.append(meta)
             print(f"  {sid}: aa divergence {meta['aa_div_realised']}%, {len(blocks)} truth blocks, "
                   f"{len(bps)} breakpoints, {len(qgenes)} CDS", file=sys.stderr)
-    path = os.path.join(a.out, "samples.tsv")
-    new = not os.path.exists(path)
-    with open(path, "a") as fh:
-        if new:
-            fh.write("sample\tbase\taa_div_target\taa_div_realised\ttruth_breakpoints\n")
-        for m in rows:
+    # samples.tsv lists every sample in the output folder (rebuilt from the meta.json files)
+    allm = []
+    for d in sorted(os.listdir(a.out)):
+        mf = os.path.join(a.out, d, "meta.json")
+        if os.path.exists(mf):
+            allm.append(json.load(open(mf)))
+    with open(os.path.join(a.out, "samples.tsv"), "w") as fh:
+        fh.write("sample\tbase\taa_div_target\taa_div_realised\ttruth_breakpoints\n")
+        for m in allm:
             fh.write(f"{m['sample']}\t{m['base']}\t{m['aa_div_target']}\t{m['aa_div_realised']}\t{m['truth_breakpoints']}\n")
 
 

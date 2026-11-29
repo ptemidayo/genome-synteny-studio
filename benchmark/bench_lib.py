@@ -136,10 +136,10 @@ def run_tool(tool, ref_fa, ref_gff, q_fa, q_gff, outdir, env, timeout=7200):
             ok, s, mb = measured(env.cmd("mummer", [tool, "--prefix=aln", ref_fa, q_fa]), outdir, log, timeout)
             s_tot, mb_max = s, mb
             if ok:
-                with open(os.path.join(outdir, "aln.1delta"), "w") as fh:
-                    subprocess.run(env.cmd("mummer", ["delta-filter", "-1", "aln.delta"]), cwd=outdir, stdout=fh, check=True)
+                with open(os.path.join(outdir, "aln.filtered.delta"), "w") as fh:
+                    subprocess.run(env.cmd("mummer", ["delta-filter", "-r", "-q", "aln.delta"]), cwd=outdir, stdout=fh, check=True)
                 with open(os.path.join(outdir, "aln.coords"), "w") as fh:
-                    subprocess.run(env.cmd("mummer", ["show-coords", "-THrcl", "aln.1delta"]), cwd=outdir, stdout=fh, check=True)
+                    subprocess.run(env.cmd("mummer", ["show-coords", "-THrcl", "aln.filtered.delta"]), cwd=outdir, stdout=fh, check=True)
                 res["blocks"] = parse_mummer(os.path.join(outdir, "aln.coords"))
                 res["status"] = "ok"
             res.update(seconds=s_tot, peak_mb=mb_max)

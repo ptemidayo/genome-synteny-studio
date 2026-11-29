@@ -31,10 +31,8 @@ echo ">> [1/6] Simulating genomes ($MODE: divergence $DIV %, $REPS replicate(s))
 GEN_ARGS=()
 while IFS=$'\t' read -r name fa gff; do
   [ -z "${name// }" ] && continue; case "$name" in \#*) continue;; esac
-  if [ -d "$OUT/sim" ] && ls "$OUT/sim" | grep -q "^${name}_aa"; then echo "   $name: already simulated"; else
-    B python3 "$HERE/simulate_genomes.py" --fasta "$fa" --gff "$gff" --name "$name" --out "$OUT/sim" --aa-div "$DIV" --reps "$REPS" < /dev/null
-  fi
-  GEN_ARGS+=(--genome "$fa" "$gff")
+  B python3 "$HERE/simulate_genomes.py" --fasta "$fa" --gff "$gff" --name "$name" --out "$OUT/sim" --aa-div "$DIV" --reps "$REPS" < /dev/null
+  GEN_ARGS+=(--genome "$fa" "$gff" --name "$name")
 done < "$BASES"
 echo ">> [2/6] Running and scoring tools: $TOOLS"
 B python3 "$HERE/run_benchmark.py" --sim "$OUT/sim" --out "$OUT/results" --tools "$TOOLS" --runner "$RUNNER" \
@@ -46,7 +44,7 @@ B node "$HERE/orientation_test.js" --out "$OUT/orientation.tsv" --trials "$TRIAL
 echo ">> [5/6] Gene-prediction accuracy (FASTA-only mode)"
 B node "$HERE/orf_accuracy.js" --out "$OUT/orf_accuracy.tsv" "${GEN_ARGS[@]}"
 echo ">> [6/6] Run-time scaling, 2-5 genomes"
-B python3 "$HERE/runtime_scaling.py" --sim "$OUT/sim" --out "$OUT/runtime_scaling.tsv" --repeats 3
+B python3 "$HERE/runtime_scaling.py" --sim "$OUT/sim" --out "$OUT/runtime_scaling.tsv" --repeats 3 --level 20
 echo
 echo "Done. Main outputs:"
 echo "  $OUT/figures/benchmark_accuracy.png   (Figure: accuracy vs divergence)"

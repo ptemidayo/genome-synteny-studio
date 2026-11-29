@@ -18,10 +18,15 @@ def main():
     ap.add_argument("--sim", required=True), ap.add_argument("--out", required=True)
     ap.add_argument("--repeats", type=int, default=3), ap.add_argument("--node", default="node")
     ap.add_argument("--fasta-only", action="store_true")
+    ap.add_argument("--level", type=float, default=20,
+                    help="use query genomes simulated at this amino-acid divergence (%%), so that run time reflects genome number, not divergence")
     a = ap.parse_args()
-    samples = sorted(d for d in os.listdir(a.sim) if os.path.exists(os.path.join(a.sim, d, "meta.json")))
+    import json
+    allsamp = sorted(d for d in os.listdir(a.sim) if os.path.exists(os.path.join(a.sim, d, "meta.json")))
+    samples = [d for d in allsamp if json.load(open(os.path.join(a.sim, d, "meta.json")))["aa_div_target"] == a.level]
     if len(samples) < 4:
-        print("note: fewer than 4 samples; scaling stops at", len(samples) + 1, "genomes", file=sys.stderr)
+        print(f"note: {len(samples)} sample(s) at {a.level:g}% divergence; adding others to reach 4 query genomes", file=sys.stderr)
+        samples += [d for d in allsamp if d not in samples][:4 - len(samples)]
     ref = os.path.join(a.sim, samples[0])
     work = os.path.join(os.path.dirname(os.path.abspath(a.out)) or ".", "scaling_work")
     os.makedirs(work, exist_ok=True)

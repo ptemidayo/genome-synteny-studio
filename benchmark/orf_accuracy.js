@@ -4,7 +4,7 @@
  a reference annotation (e.g. NCBI PGAP, Bakta or Prodigal)?
 
    node orf_accuracy.js --out orf_accuracy.tsv [--min-orf 300] \
-        --genome genomeA.fna genomeA.gff3 --genome genomeB.fna genomeB.gff3 ...
+        --genome genomeA.fna genomeA.gff3 [--name A] --genome genomeB.fna genomeB.gff3 ...
 
  A predicted gene matches an annotated CDS when strand and stop codon agree (the usual
  criterion, since start codons are ambiguous). Only annotated CDS at least --min-orf long are
@@ -17,14 +17,15 @@ const E = globalThis.SyntenyEngine;
 const args = process.argv.slice(2), genomes = [];
 let out = "orf_accuracy.tsv", minOrf = 300;
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--genome") genomes.push([args[++i], args[++i]]);
+  if (args[i] === "--genome") genomes.push([args[++i], args[++i], null]);
+  else if (args[i] === "--name") { if (!genomes.length) { console.error("--name must follow --genome"); process.exit(2); } genomes[genomes.length - 1][2] = args[++i]; }
   else if (args[i] === "--out") out = args[++i];
   else if (args[i] === "--min-orf") minOrf = +args[++i];
   else { console.error("unknown argument " + args[i]); process.exit(2); }
 }
 const rows = [["genome", "length_bp", "gc_percent", "annotated_cds", "predicted", "matched", "sensitivity", "precision", "start_agreement"].join("\t")];
-for (const [fa, gff] of genomes) {
-  const name = path.basename(fa).replace(/\.[^.]+$/, "");
+for (const [fa, gff, label] of genomes) {
+  const name = label || path.basename(fa).replace(/\.[^.]+$/, "");
   const recs = E.parseFasta(fs.readFileSync(fa, "utf8"));
   const lines = fs.readFileSync(gff, "utf8").split("\n");
   let ann = 0, pred = 0, match = 0, starts = 0, len = 0, gc = 0;

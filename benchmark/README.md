@@ -15,7 +15,8 @@ the same alignment engine as the web page (`../src/engine.js`) through `../cli/g
 | Run time and memory | `runtime_scaling.py` (+ timings in every benchmark run) | How do time and memory grow from 2 to 5 genomes? |
 
 Tools compared: Genome Synteny Studio (with annotation, and FASTA only), MUMmer 3.23 `nucmer`
-and `promer` (followed by `delta-filter -1`), progressiveMauve (backbone file), and MCScanX
+and `promer` (followed by `delta-filter -r -q`, the best alignment at each position of each genome; the
+one-to-one filter `-1` discards overlapping alignments in different reading frames and leaves holes in promer output), progressiveMauve (backbone file), and MCScanX
 with DIAMOND all-against-all searches. Each tool runs with its documented defaults.
 
 ## Install
