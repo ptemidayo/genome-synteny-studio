@@ -136,35 +136,104 @@ function parseGenbank(text) {
   return recs;
 }
 
-// ------------------------------------------------------------------ ORF prediction (when no annotation is given)
-function predictOrfs(seq, minLen) {
-  const L = seq.length, cands = [];
+// ------------------------------------------------------------------ gene prediction (when no annotation is given)
+// Self-trained, in the spirit of GeneMark/Prodigal:
+//  1. candidates = longest open reading frames (ATG/GTG/TTG ... stop) of at least minLen bp, both strands;
+//  2. initial genes = longest non-overlapping candidates (in G+C-rich genomes ranked by the G+C excess at
+//     the third codon position, which separates real genes from long spurious frames);
+//  3. a codon-pair model is trained on genes >= 600 bp: coding = the genes in frame, non-coding = the same
+//     DNA in the two other frames and on the opposite strand; every candidate gets a log-likelihood score;
+//  4. candidates with a positive score are kept best first, at most 60 bp overlap; a candidate that overlaps
+//     a kept gene may move to a later in-frame start codon; steps 3-4 are repeated three times.
+const GF_N = { A: 0, C: 1, G: 2, T: 3 };
+function gfCodon(s, i) { const a = GF_N[s[i]], b = GF_N[s[i + 1]], c = GF_N[s[i + 2]]; return a === undefined || b === undefined || c === undefined ? -1 : a * 16 + b * 4 + c; }
+const GF_STOP = new Set([48, 50, 56]), GF_START = new Set([14, 46, 62]);   // TAA TAG TGA / ATG GTG TTG
+function gfCandidates(seq, minLen) {
+  const L = seq.length, out = [];
   for (const strand of [1, -1]) {
     const s = strand === 1 ? seq : revcomp(seq);
     for (let f = 0; f < 3; f++) {
       let start = -1;
       for (let i = f; i + 2 < L; i += 3) {
-        const c = codonAt(s, i);
+        const c = gfCodon(s, i);
         if (c < 0) { start = -1; continue; }
-        if (CODE[c] === "*") {
+        if (GF_STOP.has(c)) {
           if (start >= 0 && i + 3 - start >= minLen) {
-            const a = start, b = i + 2;      // positions on s (0-based)
-            if (strand === 1) cands.push([a + 1, b + 1, 1]); else cands.push([L - b, L - a, -1]);
+            const a = start, b = i + 2;
+            out.push({ s: strand === 1 ? a + 1 : L - b, e: strand === 1 ? b + 1 : L - a, strand, nt: s.slice(a, b + 1) });
           }
           start = -1;
-        } else if (start < 0 && START.has(c)) start = i;
+        } else if (start < 0 && GF_START.has(c)) start = i;
       }
     }
   }
-  cands.sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]));
-  const used = new Uint8Array(L + 2), out = [];
-  for (const [s, e, st] of cands) {
-    let ov = 0; for (let p = s; p <= e; p++) ov += used[p];
-    if (ov > 60) continue;
-    for (let p = s; p <= e; p++) used[p] = 1;
-    out.push([s, e, st]);
+  return out;
+}
+function gfPairs(cnt, nt, off, w) {
+  let prev = -1;
+  for (let i = off; i + 2 < nt.length; i += 3) { const c = gfCodon(nt, i); if (c < 0) { prev = -1; continue; } if (prev >= 0) cnt[prev * 64 + c] += w; prev = c; }
+}
+function gfTrain(genes) {
+  const C = new Float64Array(4096).fill(0.5), N = new Float64Array(4096).fill(0.5);
+  for (const g of genes) {
+    gfPairs(C, g.nt, 0, 1); gfPairs(N, g.nt, 1, 0.5); gfPairs(N, g.nt, 2, 0.5);
+    const r = revcomp(g.nt); for (let k = 0; k < 3; k++) gfPairs(N, r, k, 1 / 3);
   }
-  return out.sort((x, y) => x[0] - y[0]);
+  const LR = new Float64Array(4096);
+  for (let a = 0; a < 64; a++) {
+    let sc = 0, sn = 0; for (let b = 0; b < 64; b++) { sc += C[a * 64 + b]; sn += N[a * 64 + b]; }
+    for (let b = 0; b < 64; b++) LR[a * 64 + b] = Math.log((C[a * 64 + b] / sc) / (N[a * 64 + b] / sn));
+  }
+  return LR;
+}
+function gfScore(nt, LR) {
+  let s = 0, prev = -1;
+  for (let i = 0; i + 2 < nt.length - 3; i += 3) { const c = gfCodon(nt, i); if (c < 0) { prev = -1; continue; } if (prev >= 0) s += LR[prev * 64 + c]; prev = c; }
+  return s;
+}
+function gfSelect(cands, key, L, maxOv, minLen) {
+  const sorted = cands.slice().sort((a, b) => b[key] - a[key]);
+  const used = new Uint8Array(L + 2), out = [];
+  const ovl = (s, e) => { let o = 0; for (let p = s; p <= e; p++) o += used[p]; return o; };
+  for (const g of sorted) {
+    if (!(g[key] > 0)) break;
+    let s = g.s, e = g.e;
+    if (ovl(s, e) > maxOv) {
+      let ok = false;
+      for (let k = 3; g.nt.length - k >= minLen; k += 3) {
+        const c = gfCodon(g.nt, k); if (!GF_START.has(c)) continue;
+        const ns = g.strand === 1 ? g.s + k : g.s, ne = g.strand === 1 ? g.e : g.e - k;
+        if (ovl(ns, ne) <= maxOv) { s = ns; e = ne; ok = true; break; }
+      }
+      if (!ok) continue;
+    }
+    for (let p = s; p <= e; p++) used[p] = 1;
+    out.push({ s, e, strand: g.strand, len: g.len, nt: g.nt });
+  }
+  return out;
+}
+function predictOrfs(seq, minLen) {
+  minLen = minLen || 300;
+  const L = seq.length, cands = gfCandidates(seq, minLen);
+  if (!cands.length) return [];
+  let gc = 0, acgt = 0;
+  for (let i = 0; i < L; i++) { const c = seq.charCodeAt(i); if (c === 71 || c === 67) { gc++; acgt++; } else if (c === 65 || c === 84) acgt++; }
+  gc /= Math.max(1, acgt);
+  for (const g of cands) {
+    g.len = g.e - g.s + 1;
+    const k = [0, 0, 0]; let n = 0;
+    for (let i = 0; i + 2 < g.nt.length; i += 3) { n++; for (let j = 0; j < 3; j++) { const c = g.nt[i + j]; if (c === "G" || c === "C") k[j]++; } }
+    g.s0 = g.len * (1 + 3 * (k[2] - Math.max(k[0], k[1])) / Math.max(1, n));
+  }
+  let sel = gfSelect(cands, gc > 0.55 ? "s0" : "len", L, 60, minLen);
+  for (let it = 0; it < 3; it++) {
+    const train = sel.filter(g => g.len >= 600);
+    if (train.length < 50) break;                       // too little DNA to train on: keep the length-based genes
+    const LR = gfTrain(train);
+    for (const g of cands) g.sc = gfScore(g.nt, LR);
+    sel = gfSelect(cands, "sc", L, 60, minLen);
+  }
+  return sel.map(g => [g.s, g.e, g.strand]).sort((x, y) => x[0] - y[0]);
 }
 
 // ------------------------------------------------------------------ build one genome from its files

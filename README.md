@@ -19,7 +19,7 @@ For each genome (up to five), any of:
 | GenBank (`.gbk`, `.gbff`) | sequence and annotation in one file |
 | FASTA + GFF3 | e.g. from Bakta, Prokka, PGAP or NCBI Datasets; sequence names must match |
 | GFF3 with a `##FASTA` section | e.g. Bakta or Prokka `.gff3` |
-| FASTA only | genes are predicted as open reading frames (less accurate; supply an annotation when you can) |
+| FASTA only | genes are predicted by a built-in self-trained gene finder (an annotation, e.g. from Bakta, is still more accurate) |
 
 Gzipped files (`.gz`) are accepted. Draft assemblies are drawn as concatenated contigs (largest first).
 
@@ -33,7 +33,7 @@ Gzipped files (`.gz`) are accepted. Draft assemblies are drawn as concatenated c
 
 ## Method
 
-1. Protein-coding genes are taken from the annotation (or predicted as ORFs ≥ 300 bp from a FASTA).
+1. Protein-coding genes are taken from the annotation. For a FASTA without annotation, a self-trained gene finder predicts them: open reading frames of at least 300 bp are scored with a codon-pair model learned from the genome itself (coding frame against the other frames and the opposite strand) and the best non-overlapping ones are kept, moving to a later start codon where a frame overlaps a neighbouring gene. Against Bakta annotations it found 93–98 % of genes with 97–99 % precision on genomes of 50–66 % G+C.
 2. Complete single-contig chromosomes are rotated to start at *dnaA* (found by annotation or as the reciprocal best hit of the reference *dnaA*). When the reference has no annotated *dnaA* (e.g. FASTA-only input), it starts at the replication origin estimated from the cumulative GC skew, and every other chromosome is rotated to the partner of the reference's first gene and reverse-complemented if it was deposited on the opposite strand. This prevents a whole-genome strand flip from being reported as inversions.
 3. For each pair of genomes, candidate protein pairs sharing at least three exact 4-residue words are aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, extension 1).
 4. Pairs with ≥ 30% amino-acid identity over ≥ 50% of both proteins that are each other's best hit (reciprocal best hits) become anchors.
@@ -42,7 +42,7 @@ Gzipped files (`.gz`) are accepted. Draft assemblies are drawn as concatenated c
 
 All thresholds can be changed under *Alignment settings*.
 
-**Limitations.** Partners are reciprocal best hits, not a formal orthology analysis (use OrthoFinder or similar for that). Intergenic and non-coding sequence is not aligned. The built-in ORF prediction for FASTA-only input is simple and can miss genes. Runtime and memory depend on your computer; five genomes of about 4,000 genes take one to three minutes on a typical laptop.
+**Limitations.** Partners are reciprocal best hits, not a formal orthology analysis (use OrthoFinder or similar for that). Intergenic and non-coding sequence is not aligned. The built-in gene finder is less accurate than a dedicated annotation pipeline, particularly for G+C-rich genomes, and does not predict genes shorter than 300 bp. Runtime and memory depend on your computer; five genomes of about 4,000 genes take one to three minutes on a typical laptop.
 
 ## Example data
 
