@@ -97,10 +97,34 @@ def read_inputs(fasta, gff):
     return seqid, seq, genes
 
 
-def mutate(seq, genes, d, rng, syn_rate, ig_rate):
+def composition(seq, genes):
+    """Codon usage, amino-acid frequencies and intergenic base frequencies of the base genome,
+    used so that simulated relatives keep the base genome's composition (G+C, codon bias)."""
+    cu = {c: 0.5 for c in CODON}
+    cover = bytearray(len(seq))
+    for g in genes:
+        nt = seq[g["s"] - 1:g["e"]]
+        if g["strand"] == -1:
+            nt = rc(nt)
+        for i in range(3, len(nt) - 3, 3):
+            c = nt[i:i + 3]
+            if c in cu:
+                cu[c] += 1
+        cover[g["s"] - 1:g["e"]] = b"\x01" * (g["e"] - g["s"] + 1)
+    aa_w = {aa: sum(cu[c] for c in AA_CODONS[aa]) for aa in SENSE}
+    nb = {b: 1 for b in "ACGT"}
+    for i, ch in enumerate(seq):
+        if not cover[i] and ch in nb:
+            nb[ch] += 1
+    return {"cu": cu, "aa": aa_w, "nt": nb}
+
+
+def mutate(seq, genes, d, rng, syn_rate, ig_rate, comp=None):
     """Return mutated copy of seq: amino-acid changes at rate d per codon, synonymous changes
     at syn_rate per codon, intergenic substitutions at ig_rate per base. Codons in overlapping
-    genes and start/stop codons are left alone."""
+    genes and start/stop codons are left alone. With comp (from composition()), new amino acids,
+    codons and bases are drawn in proportion to the base genome's own frequencies; without it,
+    uniformly."""
     L = len(seq)
     s = bytearray(seq.encode())
     cover = bytearray(L)
@@ -128,10 +152,19 @@ def mutate(seq, genes, d, rng, syn_rate, ig_rate):
             total += 1
             r = rng.random()
             if r < d:
-                new = rng.choice(AA_CODONS[rng.choice([a for a in SENSE if a != aa])])
+                others = [a for a in SENSE if a != aa]
+                naa = rng.choices(others, [comp["aa"][a] for a in others])[0] if comp else rng.choice(others)
+                cods = AA_CODONS[naa]
+                new = rng.choices(cods, [comp["cu"][c] for c in cods])[0] if comp else rng.choice(cods)
                 changed += 1
             elif r < d + syn_rate and len(AA_CODONS[aa]) > 1:
-                new = rng.choice([x for x in AA_CODONS[aa] if x != cod])
+                if comp:   # F81-like: draw from all synonymous codons by usage, so codon bias is stationary
+                    cods = AA_CODONS[aa]
+                    new = rng.choices(cods, [comp["cu"][c] for c in cods])[0]
+                    if new == cod:
+                        continue
+                else:
+                    new = rng.choice([x for x in AA_CODONS[aa] if x != cod])
             else:
                 continue
             if g["strand"] == -1:
@@ -141,7 +174,10 @@ def mutate(seq, genes, d, rng, syn_rate, ig_rate):
     if ig_rate > 0:
         for p in range(L):
             if not cover[p] and rng.random() < ig_rate:
-                s[p] = ord(rng.choice([b for b in "ACGT" if b != chr(s[p])]))
+                if comp:   # F81: new base drawn from the intergenic composition (may equal the old one)
+                    s[p] = ord(rng.choices("ACGT", [comp["nt"][b] for b in "ACGT"])[0])
+                else:
+                    s[p] = ord(rng.choice([b for b in "ACGT" if b != chr(s[p])]))
     return s.decode(), (changed / total if total else 0.0)
 
 
@@ -286,9 +322,13 @@ def main():
     ap.add_argument("--syn-factor", type=float, default=1.5, help="synonymous change rate = factor x aa divergence (max 0.6)")
     ap.add_argument("--ig-factor", type=float, default=1.0, help="intergenic substitution rate = factor x aa divergence (max 0.45)")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--uniform", action="store_true",
+                    help="draw new amino acids, codons and bases uniformly (version 1.1 behaviour) instead of "
+                         "from the base genome's own composition")
     a = ap.parse_args()
 
     seqid, ref, genes = read_inputs(a.fasta, a.gff)
+    comp = composition(ref, genes)
     L = len(ref)
     gc = (ref.count("G") + ref.count("C")) / L
     safe = bytearray(b"\x01" * L)
@@ -310,7 +350,8 @@ def main():
                 print(f"  {sid}: exists, skipped", file=sys.stderr)
                 continue
             rng = random.Random(f"{a.seed}-{a.name}-{d}-{rep}")
-            mut, real = mutate(ref, genes, d / 100, rng, min(0.6, a.syn_factor * d / 100), min(0.45, a.ig_factor * d / 100))
+            mut, real = mutate(ref, genes, d / 100, rng, min(0.6, a.syn_factor * d / 100), min(0.45, a.ig_factor * d / 100),
+                               None if a.uniform else comp)
             G = Genome(L, safe)
             ops = ["inv"] * a.inversions + ["tra"] * a.translocations + ["del"] * a.deletions + ["isl"] * a.islands
             rng.shuffle(ops)
@@ -359,7 +400,8 @@ def main():
                 fh.write("ref_position\n" + "".join(f"{x}\n" for x in bps))
             inv_bp = sum(bl["re"] - bl["rs"] for bl in blocks if bl["strand"] == -1)
             meta = {"sample": sid, "base": a.name, "aa_div_target": d, "aa_div_realised": round(100 * real, 2),
-                    "ref_len": L, "query_len": len(qseq), "ref_cds": len(genes), "query_cds": len(qgenes),
+                    "ref_len": L, "query_len": len(qseq), "query_gc": round(100 * (qseq.count("G") + qseq.count("C")) / len(qseq), 2),
+                    "composition": "uniform" if a.uniform else "base genome", "ref_cds": len(genes), "query_cds": len(qgenes),
                     "ops": log, "truth_blocks": len(blocks), "truth_breakpoints": len(bps),
                     "inverted_bp": inv_bp, "seed": a.seed}
             json.dump(meta, open(os.path.join(od, "meta.json"), "w"), indent=1)

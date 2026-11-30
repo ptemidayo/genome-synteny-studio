@@ -55,7 +55,11 @@ sequences without real composition or gene families.
 1. changing the amino acid of each codon with probability *d* (the divergence level), never
    creating a stop codon, plus synonymous changes (rate 1.5 *d*, at most 0.6 per codon) and
    intergenic substitutions (rate *d*, at most 0.45 per base); codons shared by overlapping
-   genes are left unchanged;
+   genes are left unchanged. New amino acids, codons and bases are drawn from the base genome's
+   own amino-acid, codon-usage and intergenic base frequencies (F81-style for synonymous and
+   intergenic changes), so simulated relatives keep the base genome's G+C content and codon bias
+   (e.g. 66.4 % → 66.1 % G+C at 50 % divergence). `--uniform` restores uniform draws, used in
+   version 1.1, under which G+C drifts towards 50 %;
 2. applying, in random order, 4 inversions and 2 translocations (5–300 kb), 3 deletions
    (5–40 kb) and 3 inserted islands of random sequence (10–60 kb). Every breakpoint is moved to
    the nearest intergenic position, so no gene is cut and every gene keeps its locus tag.
