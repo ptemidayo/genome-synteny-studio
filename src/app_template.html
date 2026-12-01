@@ -492,6 +492,7 @@ function drawParts(c, line, xR, y, size){
   const ws = line.map(p => { c.font = fontFor(p[1], size); return c.measureText(p[0]).width; });
   let x = xR - ws.reduce((a, b) => a+b, 0) - sp*(line.length-1);
   c.textAlign = "left";
+  if (c.isSvg){ c.fillRuns(line, xR, y, size); return; }   // one <text>, so spacing survives font substitution
   line.forEach((p, i) => { c.font = fontFor(p[1], size); c.fillText(p[0], x, y); x += ws[i] + sp; });
 }
 const HATCH = {hatch:true};
@@ -894,6 +895,12 @@ SvgCtx.prototype = {
     const anchor = this.textAlign === "right" || this.textAlign === "end" ? "end" : this.textAlign === "center" ? "middle" : "start";
     const base = this.textBaseline === "middle" ? ` dominant-baseline="central"` : "";
     this.parts.push(`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="${m[3] || 10}"${m[2] ? ` font-weight="${m[2].trim()}"` : ""}${m[1] ? ` font-style="italic"` : ""} text-anchor="${anchor}"${base} fill="${this.fillStyle}"${this.alpha()}>${esc(t)}</text>`);
+  },
+  fillRuns(line, xR, y, size){      // right-aligned label: consecutive words of one style in one <tspan>
+    const m = fontFor(false, size).match(/^(italic\s+)?(\d+\s+)?([\d.]+)px/) || [], runs = [];
+    for (const [t, it] of line){ const r = runs[runs.length-1]; if (r && r.it === it) r.t += " " + t; else runs.push({t:(runs.length ? " " : "") + t, it}); }
+    const sp = runs.map(r => `<tspan${r.it ? ` font-style="italic"` : ""}>${esc(r.t)}</tspan>`).join("");
+    this.parts.push(`<text x="${xR.toFixed(2)}" y="${y.toFixed(2)}" xml:space="preserve" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="${m[3] || size}"${m[2] ? ` font-weight="${m[2].trim()}"` : ""} text-anchor="end" fill="${this.fillStyle}"${this.alpha()}>${sp}</text>`);
   },
   svg(){ return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.canvas.width}" height="${this.canvas.height}" viewBox="0 0 ${this.canvas.width} ${this.canvas.height}"><defs>${this.defs.join("")}</defs>${this.parts.join("")}</svg>`; }
 };
