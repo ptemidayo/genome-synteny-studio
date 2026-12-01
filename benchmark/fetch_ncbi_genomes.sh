@@ -3,8 +3,9 @@
 # fetch_ncbi_genomes.sh - download genomes (FASTA + GFF3) from NCBI and write the pair list
 # used by real_genome_agreement.py.
 #
-# Input: a tab-separated file, one genome pair per line, no header:
+# Input: a tab-separated file, one genome pair per line, no header (lines starting with # are skipped):
 #   set_id  reference_accession  query_accession
+# Either genome may instead be a path to a local GFF3-with-##FASTA (e.g. from Bakta).
 # e.g.
 #   bdello_Bd5_SSB    GCF_xxxxxxxxx.x   GCF_yyyyyyyyy.y
 # (choose real accessions; NCBI Datasets: https://www.ncbi.nlm.nih.gov/datasets/genome/)
@@ -37,8 +38,13 @@ fetch () {
   echo "${name:-$acc}"
 }
 printf "set_id\tref_label\tref_fasta\tref_gff\tquery_label\tquery_fasta\tquery_gff\n"
+# one genome -> "label<TAB>fasta<TAB>gff": an NCBI accession is downloaded; an existing local file
+# (GFF3 with ##FASTA, used as both sequence and annotation) is used as it is
+resolve () {
+  if [ -f "$1" ]; then printf "%s\t%s\t%s" "$(basename "$1" | sed 's/\.[^.]*$//')" "$(readlink -f "$1")" "$(readlink -f "$1")"
+  else local n; n=$(fetch "$1"); printf "%s\t%s\t%s" "$n" "$OUT/$1/genome.fna" "$OUT/$1/genome.gff3"; fi
+}
 while IFS=$'\t' read -r sid r q; do
   [ -z "${sid// }" ] && continue; case "$sid" in \#*) continue;; esac
-  rn=$(fetch "$r"); qn=$(fetch "$q")
-  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$sid" "$rn" "$OUT/$r/genome.fna" "$OUT/$r/genome.gff3" "$qn" "$OUT/$q/genome.fna" "$OUT/$q/genome.gff3"
+  printf "%s\t%s\t%s\n" "$sid" "$(resolve "$r" < /dev/null)" "$(resolve "$q" < /dev/null)"
 done < "$LIST"

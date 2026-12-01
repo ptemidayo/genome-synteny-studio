@@ -91,10 +91,17 @@ Tolerances and thresholds are options of `run_benchmark.py` (`--tol`, `--max-gap
 ## Published genomes
 
 ```bash
-# pairs_accessions.tsv: set_id, reference accession, query accession (tab-separated, no header)
-conda run -n datasets bash fetch_ncbi_genomes.sh pairs_accessions.tsv genomes > pairs.tsv
+# real_pairs_accessions.tsv: set_id, reference, query (tab-separated, no header, # = comment).
+# Each genome is an NCBI accession or a path to a local GFF3 with ##FASTA (e.g. from Bakta).
+conda run -n datasets bash fetch_ncbi_genomes.sh real_pairs_accessions.tsv genomes > pairs.tsv
 python3 real_genome_agreement.py --pairs pairs.tsv --out real
 ```
+
+`real_pairs_accessions.tsv` lists the pairs used in the paper: 11 published pairs from
+near-identical (*M. tuberculosis* vs *M. bovis*) to different orders (*E. coli* vs
+*P. aeruginosa*, a negative control), including documented rearrangements (*Salmonella* Typhi,
+*Yersinia pestis*) and a divergent but collinear pair (*Buchnera*), plus two pairs with the
+study's own genomes. Check the organism names in `pairs.tsv` after download.
 
 Choose sets that span relatedness: strains of one species, species of one genus, and genera of
 one family. Include at least one pair with a well-documented rearrangement. Genomes are joined

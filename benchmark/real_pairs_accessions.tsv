@@ -1,0 +1,31 @@
+# Published genome pairs for real_genome_agreement.py (tab-separated: set_id, reference accession, query accession).
+# Chosen to span relatedness from near-identical to different orders, with well-known rearrangement cases.
+# Download: conda run -n datasets bash fetch_ncbi_genomes.sh real_pairs_accessions.tsv genomes > pairs.tsv
+# then check that the organism names printed in pairs.tsv match the comments below.
+#
+# near-identical: M. tuberculosis H37Rv vs M. bovis AF2122/97 (deletions/RD regions, collinear)
+Mtb_Mbov	GCF_000195955.2	GCF_000195835.3
+# same species: E. coli K-12 MG1655 vs O157:H7 Sakai (collinear backbone, many islands)
+Ecoli_K12_O157	GCF_000005845.2	GCF_000008865.2
+# same species: S. enterica Typhimurium LT2 vs Typhi CT18 (documented rearrangements in Typhi)
+Salm_LT2_Typhi	GCF_000006945.2	GCA_000195995.1
+# same/sister species: Y. pestis CO92 vs Y. pseudotuberculosis IP32953 (many IS-mediated rearrangements)
+Yers_pestis_pstb	GCA_000009065.1	GCA_000047365.1
+# same genus: S. aureus NCTC 8325 vs S. epidermidis ATCC 12228
+Staph_aur_epi	GCF_000013425.1	GCF_000007645.1
+# same genus: B. subtilis 168 vs B. licheniformis ATCC 14580 / DSM 13
+Bac_sub_lich	GCF_000009045.1	GCF_000011645.1
+# same genus: S. pneumoniae TIGR4 vs S. pyogenes SF370 (M1)
+Strep_pneu_pyo	GCF_000006885.1	GCF_000006785.2
+# same genus, high G+C: P. aeruginosa PAO1 vs P. putida KT2440
+Pseud_aer_put	GCF_000006765.1	GCF_000007565.2
+# same family: E. coli K-12 MG1655 vs S. enterica Typhimurium LT2
+Ecoli_Salm	GCF_000005845.2	GCF_000006945.2
+# divergent but almost perfectly collinear: Buchnera aphidicola APS vs Sg (~50 My, no rearrangements reported)
+Buchnera_APS_Sg	GCF_000009605.1	GCF_000007365.1
+# different orders (negative control: little synteny expected): E. coli K-12 vs P. aeruginosa PAO1
+Ecoli_Paer	GCF_000005845.2	GCF_000006765.1
+# genera of this study: published reference vs the study's own genomes (a local file can replace an accession;
+# a Bakta/Prokka GFF3 with its ##FASTA section, or a GenBank file, path relative to this folder)
+Steno_K279a_ASS1	GCF_000072485.1	genomes_annot/StenoASS1/StenoASS1.gff3
+Bdello_HD100_Bd5	GCF_000196175.1	genomes_annot/Bd5/Bd5.gff3
