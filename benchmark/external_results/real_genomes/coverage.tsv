@@ -1,0 +1,91 @@
+set_id	ref	query	tool	status	seconds	peak_mb	ref_covered	inverted_fraction	alignment_units
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	gss	ok	44.9	170	0.5539	0.0368	2553
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	nucmer	ok	12.7	132	0.0548	0.0779	187
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	promer	ok	60.3	190	0.6360	0.0865	2465
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	mauve	ok	48.8	262	0.6317	0.0683	1770
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	mcscanx	ok	7.8	83	0.5354	0.0177	2505
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	gss	ok	3.4	76	0.8126	0.0000	537
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	nucmer	ok	1.9	45	0.2592	0.0000	110
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	promer	ok	9.9	62	0.8888	0.0000	470
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	mauve	ok	7.8	95	0.8431	0.0000	349
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	mcscanx	ok	0.9	81	0.8385	0.0000	549
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	gss	ok	22.9	164	0.7629	0.0008	3599
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	nucmer	ok	13.1	146	0.8962	0.0010	350
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	promer	ok	50.3	211	0.9046	0.0036	842
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	mauve	ok	35.2	469	0.8941	0.0000	406
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	mcscanx	ok	7.2	83	0.7640	0.0008	3664
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	gss	ok	100.6	177	0.1200	0.5314	557
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	nucmer	ok	12.1	146	0.0011	0.6000	16
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	promer	ok	61.3	212	0.2316	0.5414	929
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	mauve	ok	88.0	361	0.1525	0.5466	833
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	mcscanx	ok	8.2	83	0.0784	0.5549	365
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	gss	ok	32.1	168	0.6325	0.1294	2972
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	nucmer	ok	23.7	145	0.3822	0.0778	714
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	promer	ok	91.0	210	0.6974	0.1372	2341
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	mauve	ok	42.3	272	0.6933	0.1318	1364
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	mcscanx	ok	8.0	83	0.6269	0.1237	2978
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	gss	ok	11.9	166	0.8412	0.0000	3697
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	nucmer	ok	10.2	138	0.9795	0.0000	117
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	promer	ok	41.7	203	0.9797	0.0000	265
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	mauve	ok	27.8	337	0.9774	0.0000	157
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	mcscanx	ok	8.3	83	0.8321	0.0000	3707
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	gss	ok	100.5	196	0.3975	0.5510	2445
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	nucmer	ok	22.1	196	0.1550	0.5304	779
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	promer	ok	103.5	291	0.5099	0.5507	2564
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	mauve	ok	80.5	380	0.4818	0.5454	2677
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	mcscanx	ok	10.8	83	0.3552	0.5371	2240
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	gss	ok	19.8	191	0.7412	0.2959	3854
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	nucmer	ok	13.1	155	0.8713	0.2969	270
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	promer	ok	55.2	224	0.8797	0.2968	866
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	mauve	ok	33.6	249	0.8723	0.2936	344
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	mcscanx	ok	8.2	83	0.7567	0.2914	4016
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	gss	ok	25.9	187	0.5607	0.0777	1687
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	nucmer	ok	7.3	89	0.1070	0.0960	197
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	promer	ok	35.7	130	0.5994	0.1023	1539
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	mauve	ok	32.6	214	0.5901	0.0871	1231
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	mcscanx	ok	5.1	83	0.5614	0.0764	1682
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	gss	ok	23.3	153	0.2744	0.4941	649
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	nucmer	ok	3.8	68	0.0366	0.4557	68
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	promer	ok	18.8	100	0.4123	0.5028	837
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	mauve	ok	28.1	141	0.4022	0.5017	883
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	mcscanx	ok	3.1	83	0.1527	0.5424	375
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	gss	ok	13.1	170	0.7372	0.3715	3577
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	nucmer	ok	13.0	150	0.9225	0.3728	344
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	promer	ok	47.8	217	0.9217	0.3720	944
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	mauve	ok	29.6	188	0.9163	0.3714	600
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	mcscanx	ok	7.9	83	0.7455	0.3668	3693
+Bdello_HD100_Bd5	HD100	Bd5	gss	ok	22.1	154	0.7605	0.0156	2862
+Bdello_HD100_Bd5	HD100	Bd5	nucmer	ok	16.0	118	0.3711	0.0192	646
+Bdello_HD100_Bd5	HD100	Bd5	promer	ok	70.7	169	0.8028	0.0306	2038
+Bdello_HD100_Bd5	HD100	Bd5	mauve	ok	37.0	237	0.8018	0.0208	1271
+Bdello_HD100_Bd5	HD100	Bd5	mcscanx	ok	6.0	83	0.7531	0.0091	2844
+Bdello_HD100_kdesi	HD100	kdesi	gss	ok	21.2	153	0.6995	0.9868	2677
+Bdello_HD100_kdesi	HD100	kdesi	nucmer	ok	15.4	118	0.3386	0.9906	623
+Bdello_HD100_kdesi	HD100	kdesi	promer	ok	66.5	169	0.7357	0.9774	1751
+Bdello_HD100_kdesi	HD100	kdesi	mauve	ok	33.1	219	0.7336	0.9820	1343
+Bdello_HD100_kdesi	HD100	kdesi	mcscanx	ok	5.6	83	0.7050	0.9910	2677
+Bdello_HD100_qaytius	HD100	qaytius	gss	ok	66.4	175	0.2826	0.4097	1033
+Bdello_HD100_qaytius	HD100	qaytius	nucmer	ok	8.0	118	0.0011	0.0000	11
+Bdello_HD100_qaytius	HD100	qaytius	promer	ok	37.5	169	0.2881	0.4083	1004
+Bdello_HD100_qaytius	HD100	qaytius	mauve	ok	72.4	233	0.2852	0.3911	1584
+Bdello_HD100_qaytius	HD100	qaytius	mcscanx	ok	6.0	83	0.3373	0.3934	1244
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	gss	ok	4.4	147	0.9226	0.0000	3525
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	nucmer	ok	7.0	118	1.0000	0.0000	1
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	promer	ok	32.6	169	1.0000	0.0000	2
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	mauve	ok	21.4	255	1.0000	0.0000	1
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	mcscanx	ok	5.8	83	0.9120	0.0000	3522
+LBG2026_HCB154	LBG2026	HCB154	gss	ok	15.0	161	0.8365	0.0000	2828
+LBG2026_HCB154	LBG2026	HCB154	nucmer	ok	15.3	106	0.8151	0.0004	444
+LBG2026_HCB154	LBG2026	HCB154	promer	ok	50.5	153	0.8852	0.0034	1601
+LBG2026_HCB154	LBG2026	HCB154	mauve	ok	27.7	343	0.8736	0.0000	992
+LBG2026_HCB154	LBG2026	HCB154	mcscanx	ok	6.0	83	0.8270	0.0000	2800
+LBG2026_JSS	LBG2026	JSS	gss	ok	43.2	176	0.4099	0.4942	1357
+LBG2026_JSS	LBG2026	JSS	nucmer	ok	6.5	105	0.0196	0.3030	72
+LBG2026_JSS	LBG2026	JSS	promer	ok	33.5	151	0.3945	0.4759	1220
+LBG2026_JSS	LBG2026	JSS	mauve	ok	47.0	203	0.4108	0.4852	1706
+LBG2026_JSS	LBG2026	JSS	mcscanx	ok	4.2	83	0.4233	0.4926	1399
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	gss	ok	20.5	169	0.7419	0.0008	3563
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	nucmer	ok	15.4	152	0.7992	0.0021	652
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	promer	ok	56.3	224	0.8200	0.0035	1610
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	mauve	ok	39.2	477	0.8035	0.0000	1077
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	mcscanx	ok	7.1	83	0.7343	0.0000	3540
