@@ -33,11 +33,11 @@ Steno_K279a_oleiASS1	GCF_000072485.1	GCF_004346925.1
 #   HD100 = BX842601.2, Bd5 = CP168968.1 (GCA_041888015.1), kdesi = CP102930.1, qaytius = CP025734.1, HCB154 = CP176530.1, JSS = NC_020813.1
 # identity control: HD100 against itself (Bakta vs NCBI annotation; one collinear block expected)
 Bdello_HD100_self	GCF_000196175.1	bakta/HD100/HD100.gff3
-# B. bacteriovorus HD100 vs strain Bd5
+# B. bacteriovorus HD100 vs Bdellovibrio sp. Bd5 (unnamed genomospecies; ANIb 79.3 % to HD100)
 Bdello_HD100_Bd5	bakta/HD100/HD100.gff3	bakta/Bd5/Bd5.gff3
-# same species: B. bacteriovorus HD100 vs kdesi (reported translocation)
+# B. bacteriovorus HD100 vs kdesi (B. deliciasensis sp. nov., proposed; ANIb 79.5 % to HD100)
 Bdello_HD100_kdesi	bakta/HD100/HD100.gff3	bakta/kdesi/kdesi.gff3
-# same genus: B. bacteriovorus HD100 vs Bdellovibrio sp. qaytius
+# B. bacteriovorus HD100 vs qaytius (Ca. Bdellovibrio necator; ANIb 70.6 %, AAI 59.4 % to HD100)
 Bdello_HD100_qaytius	bakta/HD100/HD100.gff3	bakta/qaytius/qaytius.gff3
 # LBG2026 against its closest complete relative, and a more distant member of the genus
 LBG2026_HCB154	bakta/LBG2026/LBG2026.gff3	bakta/HCB154/HCB154.gff3
