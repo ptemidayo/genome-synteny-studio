@@ -17,7 +17,7 @@ covered, inverted fraction), real/agreement.tsv (per tool pair: fraction of posi
 either tool on which both agree, same strand and query position within --tol) and
 real/agreement_heatmap.png/.svg (mean over sets).
 """
-import argparse, csv, itertools, json, math, os, sys
+import argparse, csv, hashlib, itertools, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bench_lib as B
 
@@ -67,15 +67,23 @@ def main():
         qf, qg, qlen, qctg, qcds = prepare(p["query_fasta"], p["query_gff"], "query", prep)
         print(f"[{n}/{len(pairs)}] {sid}: {p['ref_label']} ({rlen:,} bp, {rctg} contigs, {rcds} CDS) vs "
               f"{p['query_label']} ({qlen:,} bp, {qctg} contigs, {qcds} CDS)", file=sys.stderr)
+        # fingerprint of the prepared inputs: a cached tool result is reused only for identical inputs
+        fp = hashlib.md5(b"".join(open(f, "rb").read() for f in (rf, rg, qf, qg))).hexdigest()
         blocks = {}
         for tool in tools:
             od = os.path.join(a.out, sid, tool)
             runf = os.path.join(od, "run.json")
-            if os.path.exists(runf) and not a.force:
-                run = json.load(open(runf))
+            cached = json.load(open(runf)) if os.path.exists(runf) and not a.force else None
+            if cached is not None and cached.get("input_md5") != fp:
+                print(f"      {tool}: inputs changed since the last run, running again", file=sys.stderr)
+                cached = None
+            if cached is not None:
+                run = cached
             else:
                 print(f"      {tool} ...", file=sys.stderr, flush=True)
                 run = B.run_tool(tool, rf, rg, qf, qg, od, env, a.timeout)
+                run["input_md5"] = fp
+                json.dump(run, open(runf, "w"))
                 print(f"      {run['status']}, {run['seconds']:.1f} s, {len(run['blocks'])} blocks", file=sys.stderr)
             bl = [tuple(b) for b in (run.get("anchors") or run.get("blocks") or [])] if run["status"] == "ok" else []
             blocks[tool] = bl
