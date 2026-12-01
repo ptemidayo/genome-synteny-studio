@@ -30,9 +30,11 @@ Steno_K279a_oleiASS1	GCF_000072485.1	GCF_004346925.1
 # Bdellovibrionota (predatory bacteria). Several of these complete genomes are listed by their GenBank
 # nucleotide accession only, so they are annotated locally with Bakta (light database) and given as
 # GFF3-with-##FASTA files (paths relative to this folder; see annotate_bdello.sh):
-#   HD100 = BX842601.2, kdesi = CP102930.1, qaytius = CP025734.1, HCB154 = CP176530.1, JSS = NC_020813.1
+#   HD100 = BX842601.2, Bd5 = CP168968.1 (GCA_041888015.1), kdesi = CP102930.1, qaytius = CP025734.1, HCB154 = CP176530.1, JSS = NC_020813.1
 # identity control: HD100 against itself (Bakta vs NCBI annotation; one collinear block expected)
 Bdello_HD100_self	GCF_000196175.1	bakta/HD100/HD100.gff3
+# B. bacteriovorus HD100 vs strain Bd5
+Bdello_HD100_Bd5	bakta/HD100/HD100.gff3	bakta/Bd5/Bd5.gff3
 # same species: B. bacteriovorus HD100 vs kdesi (reported translocation)
 Bdello_HD100_kdesi	bakta/HD100/HD100.gff3	bakta/kdesi/kdesi.gff3
 # same genus: B. bacteriovorus HD100 vs Bdellovibrio sp. qaytius
