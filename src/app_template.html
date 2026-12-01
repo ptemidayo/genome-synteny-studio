@@ -236,10 +236,10 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12px}
         <div class="btns" style="margin-top:6px"><button id="copyMethods">Copy</button></div>
       </div>
     </div>
-    <p class="foot" style="border-top:1px solid var(--line);padding-top:12px">Genome Synteny Studio v1.1 · Temidayo Elufisan · <a class="link" href="https://github.com/ptemidayo/genome-synteny-studio" target="_blank" rel="noopener">source code, citation and issues on GitHub</a> · MIT License</p>
+    <p class="foot" style="border-top:1px solid var(--line);padding-top:12px">Genome Synteny Studio v1.2 · Temidayo Elufisan · <a class="link" href="https://github.com/ptemidayo/genome-synteny-studio" target="_blank" rel="noopener">source code, citation and issues on GitHub</a> · MIT License</p>
     <p class="foot">Partners are reciprocal best protein hits against the reference. "Syntenic" means the pair sits in a collinear block; other pairs are homologs that have moved. Identities are amino-acid identities of the local alignment. Genome-specific regions are runs of protein-coding genes with no reciprocal best hit (at least 2 genes or 2 kb). This is not a formal orthology analysis; for that, use OrthoFinder or similar.</p>
   </section>
-  <p class="foot" id="sitefoot">Genome Synteny Studio v1.1 · Temidayo Elufisan · <a class="link" href="https://github.com/ptemidayo/genome-synteny-studio" target="_blank" rel="noopener">GitHub</a> · <a class="link" href="https://doi.org/10.5281/zenodo.24614410" target="_blank" rel="noopener">doi:10.5281/zenodo.24614410</a> · MIT License · Your files never leave your computer.</p>
+  <p class="foot" id="sitefoot">Genome Synteny Studio v1.2 · Temidayo Elufisan · <a class="link" href="https://github.com/ptemidayo/genome-synteny-studio" target="_blank" rel="noopener">GitHub</a> · <a class="link" href="https://doi.org/10.5281/zenodo.24614410" target="_blank" rel="noopener">doi:10.5281/zenodo.24614410</a> · MIT License · Your files never leave your computer.</p>
 </div>
 <div id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -847,9 +847,9 @@ function summaryTxt(){
 function methodsText(){
   const o = D.opts, ann = ORDER.filter(k => G[k].genesFrom === "annotation").map(k => G[k].label), orf = ORDER.filter(k => G[k].genesFrom === "predicted ORFs").map(k => G[k].label);
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length-1];
-  let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.1 (https://doi.org/10.5281/zenodo.24614410), a browser-based tool that compares genomes at the protein level. `;
+  let t = `Gene-order synteny between ${list(ORDER.map(k => G[k].label))} was analysed with Genome Synteny Studio v1.2 (https://doi.org/10.5281/zenodo.24614410), a browser-based tool that compares genomes at the protein level. `;
   if (ann.length) t += `Protein-coding genes were taken from the supplied annotation${ann.length > 1 ? "s" : ""} (${list(ann)}). `;
-  if (orf.length) t += `For ${list(orf)}, open reading frames of at least ${o.minOrf} bp (start codons ATG, GTG and TTG) were predicted on both strands and the longest non-overlapping frames were kept. `;
+  if (orf.length) t += `For ${list(orf)}, genes were predicted with the built-in self-trained gene finder: open reading frames of at least ${o.minOrf} bp (start codons ATG, GTG and TTG) on both strands were scored with a codon-pair model trained on the genome itself, and the best-scoring frames were kept with at most 60 bp of overlap. `;
   if (o.rotate) t += `Complete, single-contig chromosomes were rotated to start at dnaA (identified by annotation or as the reciprocal best hit of the reference dnaA) or, when dnaA could not be identified in the reference, at the replication origin estimated from the minimum of the cumulative GC skew; the other chromosomes were rotated to the partner of the reference start gene and reverse-complemented where needed so that all genomes share the reference orientation. `;
   t += `For each pair of genomes, candidate protein pairs sharing at least ${o.minShared || 3} exact ${o.k}-residue words were aligned by banded Smith–Waterman local alignment (BLOSUM62; gap open 11, gap extension 1). Pairs with at least ${o.minId}% amino-acid identity over at least ${o.minCov}% of both proteins that were each other's best hit (reciprocal best hits) were kept as anchors. `;
   t += `Anchors were chained in gene order into collinear blocks (at most ${o.maxSkip} intervening genes and ${o.maxGapKb} kb between consecutive anchors, at least ${o.minGenes} anchors per block); blocks whose gene order was reversed in the second genome were classed as inversions. `;
