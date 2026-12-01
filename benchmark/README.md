@@ -97,11 +97,11 @@ conda run -n datasets bash fetch_ncbi_genomes.sh real_pairs_accessions.tsv genom
 python3 real_genome_agreement.py --pairs pairs.tsv --out real
 ```
 
-`real_pairs_accessions.tsv` lists the pairs used in the paper: 11 published pairs from
+`real_pairs_accessions.tsv` lists the pairs used in the paper: published pairs from
 near-identical (*M. tuberculosis* vs *M. bovis*) to different orders (*E. coli* vs
 *P. aeruginosa*, a negative control), including documented rearrangements (*Salmonella* Typhi,
 *Yersinia pestis*) and a divergent but collinear pair (*Buchnera*), plus two pairs with the
-study's own genomes. Check the organism names in `pairs.tsv` after download.
+Bdellovibrionota genomes (annotated with `annotate_bdello.sh`, as several are deposited without an assembly accession). Check the organism names in `pairs.tsv` after download.
 
 Choose sets that span relatedness: strains of one species, species of one genus, and genera of
 one family. Include at least one pair with a well-documented rearrangement. Genomes are joined

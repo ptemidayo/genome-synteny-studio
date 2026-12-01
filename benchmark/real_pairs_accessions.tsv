@@ -25,7 +25,18 @@ Ecoli_Salm	GCF_000005845.2	GCF_000006945.2
 Buchnera_APS_Sg	GCF_000009605.1	GCF_000007365.1
 # different orders (negative control: little synteny expected): E. coli K-12 vs P. aeruginosa PAO1
 Ecoli_Paer	GCF_000005845.2	GCF_000006765.1
-# genera of this study: published reference vs the study's own genomes (a local file can replace an accession;
-# a Bakta/Prokka GFF3 with its ##FASTA section, or a GenBank file, path relative to this folder)
-Steno_K279a_ASS1	GCF_000072485.1	genomes_annot/StenoASS1/StenoASS1.gff3
-Bdello_HD100_Bd5	GCF_000196175.1	genomes_annot/Bd5/Bd5.gff3
+# same genus, high G+C: S. maltophilia K279a vs S. oleivorans ASS1 (also a base genome of the simulations)
+Steno_K279a_oleiASS1	GCF_000072485.1	GCF_004346925.1
+# Bdellovibrionota (predatory bacteria). Several of these complete genomes are listed by their GenBank
+# nucleotide accession only, so they are annotated locally with Bakta (light database) and given as
+# GFF3-with-##FASTA files (paths relative to this folder; see annotate_bdello.sh):
+#   HD100 = BX842601.2, kdesi = CP102930.1, qaytius = CP025734.1, HCB154 = CP176530.1, JSS = NC_020813.1
+# identity control: HD100 against itself (Bakta vs NCBI annotation; one collinear block expected)
+Bdello_HD100_self	GCF_000196175.1	bakta/HD100/HD100.gff3
+# same species: B. bacteriovorus HD100 vs kdesi (reported translocation)
+Bdello_HD100_kdesi	bakta/HD100/HD100.gff3	bakta/kdesi/kdesi.gff3
+# same genus: B. bacteriovorus HD100 vs Bdellovibrio sp. qaytius
+Bdello_HD100_qaytius	bakta/HD100/HD100.gff3	bakta/qaytius/qaytius.gff3
+# LBG2026 against its closest complete relative, and a more distant member of the genus
+LBG2026_HCB154	bakta/LBG2026/LBG2026.gff3	bakta/HCB154/HCB154.gff3
+LBG2026_JSS	bakta/LBG2026/LBG2026.gff3	bakta/JSS/JSS.gff3
