@@ -100,7 +100,7 @@ python3 real_genome_agreement.py --pairs pairs.tsv --out real
 `real_pairs_accessions.tsv` lists the pairs used in the paper: published pairs from
 near-identical (*M. tuberculosis* vs *M. bovis*) to different orders (*E. coli* vs
 *P. aeruginosa*, a negative control), including documented rearrangements (*Salmonella* Typhi,
-*Yersinia pestis*) and a divergent but collinear pair (*Buchnera*), plus two pairs with the
+*Yersinia pestis*) and a divergent but collinear pair (*Buchnera*), plus five pairs of
 Bdellovibrionota genomes (annotated with `annotate_bdello.sh`, as several are deposited without an assembly accession). Check the organism names in `pairs.tsv` after download.
 
 Choose sets that span relatedness: strains of one species, species of one genus, and genera of
