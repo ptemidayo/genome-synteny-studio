@@ -14,3 +14,7 @@ python3 run_benchmark.py --sim bench_out/sim --out bench_out/results --score-onl
   --tools gss,gss_fasta,nucmer,promer,mauve,mcscanx
 python3 plot_benchmark.py --scores bench_out/results/scores.tsv --out bench_out/figures
 ```
+
+## runtime_scaling_laptop.tsv
+
+Run time and peak memory for 2-5 genomes of 3.8 Mb (`runtime_scaling.py --level 20 --repeats 3`) on an Intel Core i5-1135G7 laptop (4 cores, 5.8 GB available to Windows Subsystem for Linux), with nothing else running.
