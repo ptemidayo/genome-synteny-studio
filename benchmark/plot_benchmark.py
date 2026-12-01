@@ -22,7 +22,7 @@ LABEL = {"gss": "Genome Synteny Studio", "gss_fasta": "Genome Synteny Studio (FA
          "nucmer": "MUMmer nucmer", "promer": "MUMmer promer", "mauve": "progressiveMauve", "mcscanx": "MCScanX"}
 COLOR = {"gss": "#0072B2", "gss_fasta": "#56B4E9", "nucmer": "#E69F00", "promer": "#D55E00",
          "mauve": "#009E73", "mcscanx": "#CC79A7"}
-METRICS = [("bp_f1", "Breakpoint F1"), ("mapping_sensitivity", "Reference correctly mapped (fraction)"),
+METRICS = [("bp_f1", "Breakpoint F1"), ("mapping_sensitivity", "Correctly mapped (fraction)"),
            ("inv_recall", "Inversions recovered (fraction)"), ("seconds", "Run time (s)")]
 
 
@@ -39,6 +39,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scores", required=True), ap.add_argument("--out", required=True)
     ap.add_argument("--dpi", type=int, default=600)
+    ap.add_argument("--no-time", default="mauve", help="comma-separated tools left out of the run-time panel (e.g. run on another computer)")
     a = ap.parse_args()
     rows = list(csv.DictReader(open(a.scores), delimiter="\t"))
     os.makedirs(a.out, exist_ok=True)
@@ -60,6 +61,8 @@ def main():
     fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.6))
     for ax, (key, title) in zip(axes.flat, METRICS):
         for t in tools:
+            if key == "seconds" and t in a.no_time.split(","):
+                continue
             xs, ms, lo, hi = [], [], [], []
             for lv in levels:
                 m, sd, n = stats(values(t, lv, key))
