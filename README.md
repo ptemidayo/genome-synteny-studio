@@ -1,6 +1,6 @@
 # Genome Synteny Studio
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24614410.svg)](https://doi.org/10.5281/zenodo.24614410)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24727584.svg)](https://doi.org/10.5281/zenodo.24727584)
 
 **Open the tool: https://elufisantemidayo.com/genome-synteny-studio/**
 
@@ -80,7 +80,7 @@ It writes collinear blocks, gene partners and gene-pair anchors as TSV files, pl
 
 If you use Genome Synteny Studio in your work, please cite:
 
-> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.1). Zenodo. https://doi.org/10.5281/zenodo.24614410
+> Elufisan, T. (2026). Genome Synteny Studio: browser-based protein-level synteny analysis of bacterial genomes (version 1.2). Zenodo. https://doi.org/10.5281/zenodo.24727584
 
 See `CITATION.cff`.
 
