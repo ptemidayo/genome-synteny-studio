@@ -19,9 +19,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 LABEL = {"gss": "Genome Synteny Studio", "gss_fasta": "Genome Synteny Studio (FASTA only)",
-         "nucmer": "MUMmer nucmer", "promer": "MUMmer promer", "mauve": "progressiveMauve", "mcscanx": "MCScanX"}
+         "nucmer": "MUMmer nucmer", "promer": "MUMmer promer", "mauve": "progressiveMauve", "mcscanx": "MCScanX",
+         "mcscanx_sens": "MCScanX (DIAMOND --more-sensitive)"}
 COLOR = {"gss": "#0072B2", "gss_fasta": "#56B4E9", "nucmer": "#E69F00", "promer": "#D55E00",
-         "mauve": "#009E73", "mcscanx": "#CC79A7"}
+         "mauve": "#009E73", "mcscanx": "#CC79A7", "mcscanx_sens": "#8E3B78"}
 METRICS = [("bp_f1", "Breakpoint F1"), ("mapping_sensitivity", "Correctly mapped (fraction)"),
            ("inv_recall", "Inversions recovered (fraction)"), ("seconds", "Run time (s)")]
 

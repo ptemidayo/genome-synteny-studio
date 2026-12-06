@@ -10,10 +10,10 @@ import json, os, re, shlex, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
-TOOLS = ["gss", "gss_fasta", "nucmer", "promer", "mauve", "mcscanx"]
+TOOLS = ["gss", "gss_fasta", "nucmer", "promer", "mauve", "mcscanx", "mcscanx_sens"]
 TOOL_LABEL = {"gss": "Genome Synteny Studio", "gss_fasta": "Genome Synteny Studio (FASTA only)",
               "nucmer": "MUMmer nucmer", "promer": "MUMmer promer", "mauve": "progressiveMauve",
-              "mcscanx": "MCScanX"}
+              "mcscanx": "MCScanX", "mcscanx_sens": "MCScanX (DIAMOND --more-sensitive)"}
 
 CODON = {}
 _b = "TCAG"
@@ -153,6 +153,8 @@ def run_tool(tool, ref_fa, ref_gff, q_fa, q_gff, outdir, env, timeout=7200):
                 res["status"] = "ok"
         elif tool == "mcscanx":
             res.update(run_mcscanx(ref_fa, ref_gff, q_fa, q_gff, outdir, env, log, timeout))
+        elif tool == "mcscanx_sens":
+            res.update(run_mcscanx(ref_fa, ref_gff, q_fa, q_gff, outdir, env, log, timeout, sensitivity="--more-sensitive"))
         else:
             raise ValueError(tool)
     except Exception as e:
@@ -165,8 +167,9 @@ def run_tool(tool, ref_fa, ref_gff, q_fa, q_gff, outdir, env, timeout=7200):
     return res
 
 
-def run_mcscanx(ref_fa, ref_gff, q_fa, q_gff, outdir, env, log, timeout):
-    """Proteins from FASTA+GFF3, DIAMOND all-against-all (top 5 hits, e<=1e-10), then MCScanX defaults."""
+def run_mcscanx(ref_fa, ref_gff, q_fa, q_gff, outdir, env, log, timeout, sensitivity=None):
+    """Proteins from FASTA+GFF3, DIAMOND all-against-all (top 5 hits, e<=1e-10), then MCScanX defaults.
+    sensitivity: None = DIAMOND default mode; or a DIAMOND mode flag such as "--more-sensitive"."""
     res = {"status": "failed", "seconds": 0.0, "peak_mb": 0.0, "blocks": [], "pairs": None}
     genes = {}
     prot = []
@@ -192,7 +195,8 @@ def run_mcscanx(ref_fa, ref_gff, q_fa, q_gff, outdir, env, log, timeout):
     steps = [
         env.cmd("mcscanx", ["diamond", "makedb", "--in", "prot.faa", "-d", "prot", "--quiet"]),
         env.cmd("mcscanx", ["diamond", "blastp", "-q", "prot.faa", "-d", "prot", "-o", "mcs.blast", "--outfmt", "6",
-                            "--max-target-seqs", "5", "--evalue", "1e-10", "--quiet", "--threads", "1"]),
+                            "--max-target-seqs", "5", "--evalue", "1e-10", "--quiet", "--threads", "1"]
+                            + ([sensitivity] if sensitivity else [])),
         env.cmd("mcscanx", ["MCScanX", "mcs"]),
     ]
     secs = mb_max = 0.0

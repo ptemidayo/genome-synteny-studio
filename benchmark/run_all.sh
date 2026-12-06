@@ -15,6 +15,7 @@
 #        gene-prediction accuracy -> run-time scaling.
 # Environment names can be changed with ENV_BENCH, ENV_MUMMER, ENV_MAUVE, ENV_MCSCANX;
 # RUNNER sets how environments are called (default "conda run --no-capture-output -n {env}").
+# SEED sets the random seed of the simulations (default 1); use a new seed for a held-out test set.
 # =============================================================================
 set -euo pipefail
 BASES="${1:?bases.tsv}"; OUT="${2:?output folder}"; MODE="${3:-quick}"
@@ -23,6 +24,7 @@ ENV_BENCH="${ENV_BENCH:-bench}"; ENV_MUMMER="${ENV_MUMMER:-mummer3}"; ENV_MAUVE=
 DEFAULT_RUNNER='conda run --no-capture-output -n {env}'
 RUNNER="${RUNNER:-$DEFAULT_RUNNER}"
 TOOLS="${TOOLS:-gss,gss_fasta,nucmer,promer,mauve,mcscanx}"
+SEED="${SEED:-1}"
 PAT="{env}"
 B () { ${RUNNER//$PAT/$ENV_BENCH} "$@"; }
 if [ "$MODE" = full ]; then DIV=0,10,20,30,40,50; REPS=5; TRIALS=50; else DIV=0,20,40; REPS=1; TRIALS=5; fi
@@ -31,7 +33,7 @@ echo ">> [1/6] Simulating genomes ($MODE: divergence $DIV %, $REPS replicate(s))
 GEN_ARGS=()
 while IFS=$'\t' read -r name fa gff; do
   [ -z "${name// }" ] && continue; case "$name" in \#*) continue;; esac
-  B python3 "$HERE/simulate_genomes.py" --fasta "$fa" --gff "$gff" --name "$name" --out "$OUT/sim" --aa-div "$DIV" --reps "$REPS" < /dev/null
+  B python3 "$HERE/simulate_genomes.py" --fasta "$fa" --gff "$gff" --name "$name" --out "$OUT/sim" --aa-div "$DIV" --reps "$REPS" --seed "$SEED" < /dev/null
   GEN_ARGS+=(--genome "$fa" "$gff" --name "$name")
 done < "$BASES"
 echo ">> [2/6] Running and scoring tools: $TOOLS"

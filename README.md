@@ -42,7 +42,7 @@ Gzipped files (`.gz`) are accepted. Draft assemblies are drawn as concatenated c
 
 All thresholds can be changed under *Alignment settings*.
 
-**Limitations.** Partners are reciprocal best hits, not a formal orthology analysis (use OrthoFinder or similar for that). Intergenic and non-coding sequence is not aligned. The built-in gene finder is less accurate than a dedicated annotation pipeline, particularly for G+C-rich genomes, and does not predict genes shorter than 300 bp. Runtime and memory depend on your computer; five genomes of about 4,000 genes take one to three minutes on a typical laptop.
+**Limitations.** Partners are reciprocal best hits, not a formal orthology analysis (use OrthoFinder or similar for that). Intergenic and non-coding sequence is not aligned. The built-in gene finder is less accurate than a dedicated annotation pipeline, particularly for G+C-rich genomes, and does not predict genes shorter than 300 bp. Runtime and memory depend on your computer; five genomes of about 4,000 genes take three to four minutes on a typical laptop.
 
 ## Example data
 
