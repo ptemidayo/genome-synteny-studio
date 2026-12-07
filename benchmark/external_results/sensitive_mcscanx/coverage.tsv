@@ -1,0 +1,55 @@
+set_id	ref	query	tool	status	seconds	peak_mb	ref_covered	inverted_fraction	alignment_units
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	gss	ok	11.3	172	0.8412	0.0000	3697
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	mcscanx	ok	12.1	80	0.8321	0.0000	3707
+Mtb_Mbov	Mycobacterium tuberculosis H37Rv	Mycobacterium tuberculosis variant bovis AF2122/97	mcscanx_sens	ok	35.3	80	0.8292	0.0000	3728
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	gss	ok	29.5	175	0.7629	0.0008	3599
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	mcscanx	ok	9.2	80	0.7640	0.0008	3664
+Ecoli_K12_O157	Escherichia coli str. K-12 substr. MG1655	Escherichia coli O157:H7 str. Sakai Sakai substr. RIMD 0509952	mcscanx_sens	ok	39.4	80	0.7640	0.0011	3683
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	gss	ok	25.6	191	0.7412	0.2959	3854
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	mcscanx	ok	9.8	80	0.7567	0.2914	4016
+Salm_LT2_Typhi	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	Salmonella enterica subsp. enterica serovar Typhi str. CT18	mcscanx_sens	ok	37.9	80	0.7567	0.2912	4035
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	gss	ok	17.4	173	0.7372	0.3715	3577
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	mcscanx	ok	9.9	80	0.7455	0.3668	3693
+Yers_pestis_pstb	Yersinia pestis CO92	Yersinia pseudotuberculosis IP 32953	mcscanx_sens	ok	60.7	80	0.7430	0.3664	3691
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	gss	ok	39.8	182	0.5607	0.0777	1687
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	mcscanx	ok	8.8	80	0.5614	0.0764	1682
+Staph_aur_epi	Staphylococcus aureus subsp. aureus NCTC 8325	Staphylococcus epidermidis ATCC 12228	mcscanx_sens	ok	23.3	80	0.5593	0.0786	1695
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	gss	ok	64.4	177	0.5539	0.0368	2553
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	mcscanx	ok	9.3	80	0.5354	0.0177	2505
+Bac_sub_lich	Bacillus subtilis subsp. subtilis str. 168	Bacillus licheniformis DSM 13 = ATCC 14580 ATCC 14580; DSM 13	mcscanx_sens	ok	33.6	80	0.5385	0.0211	2541
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	gss	ok	35.4	148	0.2744	0.4941	649
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	mcscanx	ok	6.7	80	0.1527	0.5424	375
+Strep_pneu_pyo	Streptococcus pneumoniae TIGR4 TIGR4; ATCC BAA-334	Streptococcus pyogenes M1 GAS SF370	mcscanx_sens	ok	19.6	80	0.1689	0.5671	419
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	gss	ok	138.6	205	0.3975	0.5510	2445
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	mcscanx	ok	14.4	80	0.3552	0.5371	2240
+Pseud_aer_put	Pseudomonas aeruginosa PAO1	Pseudomonas putida KT2440	mcscanx_sens	ok	51.6	80	0.3601	0.5332	2295
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	gss	ok	42.0	171	0.6325	0.1294	2972
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	mcscanx	ok	9.2	80	0.6269	0.1237	2978
+Ecoli_Salm	Escherichia coli str. K-12 substr. MG1655	Salmonella enterica subsp. enterica serovar Typhimurium str. LT2	mcscanx_sens	ok	36.3	80	0.6297	0.1201	3005
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	gss	ok	4.5	83	0.8126	0.0000	537
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	mcscanx	ok	4.2	80	0.8385	0.0000	549
+Buchnera_APS_Sg	Buchnera aphidicola str. APS (Acyrthosiphon pisum)	Buchnera aphidicola str. Sg (Schizaphis graminum) Sg (ex Schizaphis graminum)	mcscanx_sens	ok	9.6	80	0.8339	0.0000	549
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	gss	ok	148.6	179	0.1200	0.5314	557
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	mcscanx	ok	11.3	80	0.0784	0.5549	365
+Ecoli_Paer	Escherichia coli str. K-12 substr. MG1655	Pseudomonas aeruginosa PAO1	mcscanx_sens	ok	47.3	80	0.0944	0.4977	458
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	gss	ok	26.9	182	0.7419	0.0008	3563
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	mcscanx	ok	12.6	80	0.7343	0.0000	3540
+Steno_K279a_oleiASS1	Stenotrophomonas maltophilia K279a	Stenotrophomonas oleivorans ASS1	mcscanx_sens	ok	37.7	80	0.7318	0.0000	3525
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	gss	ok	4.5	147	0.9226	0.0000	3525
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	mcscanx	ok	8.6	80	0.9120	0.0000	3522
+Bdello_HD100_self	Bdellovibrio bacteriovorus HD100	HD100	mcscanx_sens	ok	32.8	80	0.9080	0.0000	3514
+Bdello_HD100_Bd5	HD100	Bd5	gss	ok	29.6	160	0.7605	0.0156	2862
+Bdello_HD100_Bd5	HD100	Bd5	mcscanx	ok	8.1	80	0.7531	0.0091	2844
+Bdello_HD100_Bd5	HD100	Bd5	mcscanx_sens	ok	29.4	80	0.7544	0.0091	2858
+Bdello_HD100_kdesi	HD100	kdesi	gss	ok	28.3	156	0.6995	0.9868	2677
+Bdello_HD100_kdesi	HD100	kdesi	mcscanx	ok	7.8	80	0.7050	0.9910	2677
+Bdello_HD100_kdesi	HD100	kdesi	mcscanx_sens	ok	28.8	80	0.7032	0.9902	2681
+Bdello_HD100_qaytius	HD100	qaytius	gss	ok	92.5	153	0.2826	0.4097	1033
+Bdello_HD100_qaytius	HD100	qaytius	mcscanx	ok	8.1	80	0.3373	0.3934	1244
+Bdello_HD100_qaytius	HD100	qaytius	mcscanx_sens	ok	27.7	80	0.3635	0.3891	1361
+LBG2026_HCB154	LBG2026	HCB154	gss	ok	17.9	162	0.8365	0.0000	2828
+LBG2026_HCB154	LBG2026	HCB154	mcscanx	ok	8.5	80	0.8270	0.0000	2800
+LBG2026_HCB154	LBG2026	HCB154	mcscanx_sens	ok	27.7	80	0.8240	0.0000	2794
+LBG2026_JSS	LBG2026	JSS	gss	ok	60.4	177	0.4099	0.4942	1357
+LBG2026_JSS	LBG2026	JSS	mcscanx	ok	7.1	80	0.4233	0.4926	1399
+LBG2026_JSS	LBG2026	JSS	mcscanx_sens	ok	24.0	80	0.4364	0.4888	1464
